@@ -1119,3 +1119,22 @@ html.com-intro .intro:not(.comeca), html.com-intro .intro:not(.comeca) * { anima
 
 /* ---------- Fundo 3D (v4.1): teclado infinito atrás da página (fundo3d.js) ---------- */
 .fundo3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: auto; }
+
+/* ---------- Tecla 3D (v1, tecla3d.js): a tecla da marca percorre a página ---------- */
+.tecla3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.como__palco { display: none; }
+/* Só com a tecla funcionando: "Como funciona" ganha um palco onde a tecla se desmonta */
+.tem-tecla3d .como__palco { display: block; height: clamp(300px, 46vh, 420px); }
+.tem-tecla3d .acorde__item .tecla { transition: box-shadow .4s; }
+.tem-tecla3d .acorde__item.on .tecla:not(.tecla--laranja) .tecla__topo { box-shadow: inset 0 0 0 1.5px rgba(255, 106, 43, .75), inset 0 1px 0 rgba(255,255,255,.1); }
+.tem-tecla3d .acorde__item.on p { color: var(--texto); }
+.tem-tecla3d .acorde__item p { transition: color .4s; }
+@media (min-width: 900px) {
+  .tem-tecla3d .como__grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; }
+  .tem-tecla3d .como__palco { order: 2; height: 640px; }
+  .tem-tecla3d .acorde { flex-direction: column; align-items: stretch; gap: 22px; }
+  .tem-tecla3d .acorde__mais { display: none; }
+  .tem-tecla3d .acorde__item { max-width: none; flex-direction: row; align-items: center; gap: 24px; text-align: left; }
+  .tem-tecla3d .acorde__item .tecla { flex: none; width: 150px; }
+  .tem-tecla3d .acorde__item p { max-width: 320px; }
+}
