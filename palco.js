@@ -35,14 +35,14 @@
       rotuloEst: 16,
     },
     estreito: {
-      vb: [0, -6, 360, 584], S: [16, 534], K: [16, 100], T: [318, 100],
+      vb: [0, 20, 360, 440], S: [16, 420], K: [16, 100], T: [318, 100],
       traco: 13, ponta: 54, raioInicio: 10,
-      problema: { x: 40, y: 552, tam: 34 },
+      problema: { x: 40, y: 438, tam: 34 },
       solucao: { x: 352, y: 70, tam: 36, ancora: "end" },
       curto: { tam: 25, dy: -15, offset: "52%" },
       longo: { x: 16, y: 70, tam: 12.5 },
       estacoes: [
-        { p: [16, 430] }, { p: [16, 330] }, { p: [16, 230] },
+        { p: [16, 340] }, { p: [16, 260] }, { p: [16, 180] },
         { p: [92, 100], txt: "copiar", tx: 92, ty: 128, ancora: "middle" },
         { p: [172, 100], txt: "conferir", tx: 172, ty: 128, ancora: "middle" },
         { p: [248, 100], txt: "repetir", tx: 248, ty: 128, ancora: "middle" },

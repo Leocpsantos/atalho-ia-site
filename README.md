@@ -10,7 +10,8 @@ Site da **Atalho IA**: sistemas, automações, sites e painéis com inteligênci
 
 - **Paleta de comando no topo:** o visitante digita o que toma o tempo dele e a mensagem vai direto para o WhatsApp.
 - **Tec, o mascote:** uma tecla com olhos de LED que pisca, acena, segue o cursor e faz um tour de 6 passos na primeira visita. Ao ser clicado, abre um assistente que roda no próprio navegador, sem servidor e sem custo (`tec-cerebro.js`). Ele entende cerca de 45 assuntos, sinônimos e erros de digitação, e manda para o WhatsApp o que não sabe responder.
-- **Mapa do atalho:** o visitante lista os passos de uma tarefa, o site desenha o caminho longo e traça o atalho, marcando os passos que a IA pode assumir. Dá para baixar o mapa em PNG ou enviar pelo WhatsApp.
+- **A IA trabalhando, por setor:** o visitante escolhe um de 8 setores e vê a conversa no WhatsApp e os passos que a IA faz por trás, com o último passo sempre de uma pessoa.
+- **Mapa do atalho (`/mapa`):** numa página própria, o visitante lista os passos de uma tarefa, o site desenha o caminho longo e traça o atalho, marcando os passos que a IA pode assumir.
 - **Calculadora de tempo gasto:** minutos × pessoas × 22 dias úteis, com o resultado enviado ao WhatsApp.
 - **Interações:** atalhos de teclado (`?` mostra a lista), cursor em forma de rede neural, botões com efeito ímã, cartões que inclinam com o mouse, perguntas frequentes animadas e um easter egg escondido.
 - **Acessibilidade:** as animações respeitam a preferência "reduzir movimento" e o cursor personalizado só aparece com mouse.
@@ -31,7 +32,8 @@ Desenvolvido com o [Claude Code](https://claude.com/claude-code).
 | `interacoes.js` | Atalhos de teclado, efeitos de rolagem e easter egg |
 | `mascote.js` | O Tec: animações, tour e janela do assistente |
 | `tec-cerebro.js` | Assistente do Tec, com respostas fixas e sem IA generativa |
-| `mapa.js` | Mapa do atalho |
+| `setores.js` | A IA trabalhando, por setor |
+| `mapa.html` e `mapa.js` | Mapa do atalho (página própria) |
 | `cursor.js` | Cursor neural |
 | `_headers` | Cabeçalhos do Cloudflare Pages |
 | `assets/` | Símbolo, favicon, avatar e imagem do projeto entregue |

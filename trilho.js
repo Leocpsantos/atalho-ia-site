@@ -1,14 +1,13 @@
 /* ==========================================================
    Trilho lateral (site v3, telas largas)
    O caminho pontilhado acompanha a leitura. Cada parada é uma tecla
-   com o mesmo atalho de teclado da seção (1 a 6 e M). A linha laranja
+   com o mesmo atalho de teclado da seção (1 a 6). A linha laranja
    mostra quanto do caminho já foi percorrido.
    ========================================================== */
 (() => {
   const PARADAS = [
     ["1", "Demonstrações", "#demos"],
     ["2", "Calculadora", "#calculadora"],
-    ["M", "Mapa do atalho", "#mapa"],
     ["3", "Como funciona", "#como"],
     ["4", "Setores", "#setores"],
     ["5", "Projeto entregue", "#projeto"],

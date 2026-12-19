@@ -57,7 +57,7 @@
   const SELETOR_TEXTO = "input[type='text'], input:not([type]), textarea, [contenteditable='true']";
 
   function textoDoAlvo(el) {
-    if (el.matches("[data-wa], .enter, .setores__link, #calc-cta")) return "WhatsApp";
+    if (el.matches("[data-wa], .enter, .agente__pe .btn, #calc-cta")) return "WhatsApp";
     if (el.matches("input[type='range']")) return "↔";
     if (el.matches("summary")) return el.parentElement.open ? "fechar" : "abrir";
     return "";

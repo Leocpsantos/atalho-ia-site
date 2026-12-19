@@ -153,9 +153,36 @@
     return t;
   }
 
+  /* Celular: o caminho desce numa coluna, com o texto em tamanho real (1 unidade = 1 px).
+     O atalho é a linha reta laranja na lateral direita. */
+  function desenharVertical(validos) {
+    const W = Math.max(240, Math.round(svg.getBoundingClientRect().width)), X = 24, XA = W - 14, Y0 = 34;
+    const max = Math.floor((XA - 32 - 58) / 7.9);
+    let y = Y0;
+    const pos = validos.map((p) => { const linhas = quebrar(p.texto.trim(), max, 3), item = { y, linhas }; y += Math.max(64, linhas.length * 20 + (analisar(p.texto) ? 58 : 40)); return item; });
+    const yFim = pos[pos.length - 1].y, H = y;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    estado.longo = el("path", { d: "M" + X + " " + Y0 + " V" + yFim, class: "mapa__longo" }, svg);
+    estado.dica = el("g", { class: "mapa__dica" }, svg);
+    el("path", { d: "M" + XA + " " + Y0 + " V" + yFim, class: "mapa__dica-linha" }, estado.dica);
+    estado.curto = el("path", { d: "M" + XA + " " + (Y0 - 8) + " V" + (yFim - 4), class: "mapa__curto", "marker-end": "url(#mapa-ponta)" }, svg);
+    validos.forEach((p, i) => {
+      const tipo = analisar(p.texto), g = el("g", { class: "mapa__no" + (tipo ? " mapa__no--auto" : ""), transform: "translate(" + X + " " + pos[i].y + ")" }, svg);
+      el("rect", { x: -20, y: -16, width: 40, height: 38, rx: 11, class: "mapa__base" }, g);
+      el("rect", { x: -20, y: -19, width: 40, height: 36, rx: 11, class: "mapa__tecla" }, g);
+      el("text", { x: 0, y: 5, "text-anchor": "middle", class: "mapa__num" }, g).textContent = i + 1;
+      escreverLinhas(g, pos[i].linhas, { x: 34, y: -3, class: "mapa__rot" }, 20);
+      escreverLinhas(g, tipo ? [p.min + " min", tipo] : [p.min + " min"], { x: 34, y: -3 + pos[i].linhas.length * 20, class: "mapa__min" }, 18);
+      estado.nos.push({ g, tipo });
+    });
+    if (!calmo) estado.longo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "both" });
+    atualizarResumo(validos);
+  }
+
   let compacto = false;
-  function desenharMapa() {
-    compacto = svg.getBoundingClientRect().width < 480;
+  function desenharMapa(forcarLargo) {
+    compacto = forcarLargo !== true && svg.getBoundingClientRect().width < 480;
+    svg.setAttribute("viewBox", "0 0 640 470");
     svg.classList.toggle("compacto", compacto);
     svg.classList.remove("com-atalho");
     const validos = passos.filter((p) => p.texto.trim());
@@ -171,6 +198,7 @@
       atualizarResumo(validos);
       return;
     }
+    if (compacto) { desenharVertical(validos); return; }
     const pos = posicoes(validos.length);
     const a = pos[0], b = pos[pos.length - 1];
 
@@ -337,7 +365,15 @@
     if (validos.length < 2) return;
     if (!estado.pronto) await desenharAtalho();
     const c = contas(validos);
+    const eraCompacto = compacto;
+    if (eraCompacto) desenharMapa(true); // a imagem usa sempre o desenho largo, com a diagonal
     const clone = svg.cloneNode(true);
+    if (eraCompacto) {
+      desenharMapa();
+      svg.classList.add("com-atalho");
+      estado.nos.forEach((n) => { if (n.tipo) n.g.classList.add("acesa"); });
+      estado.pronto = true;
+    }
     clone.classList.add("com-atalho");
     clone.querySelectorAll(".mapa__no--auto").forEach((g) => g.classList.add("acesa"));
     clone.querySelectorAll(".mapa__ponto, .mapa__dica").forEach((p) => p.remove());
@@ -400,6 +436,8 @@
   });
 
   // começa com um exemplo, para o mapa já aparecer desenhado
-  carregar("clinica");
+  const busca = new URLSearchParams(location.search);
+  carregar(EXEMPLOS[busca.get("ex")] ? busca.get("ex") : "clinica");
+  if (busca.has("atalho")) setTimeout(desenharAtalho, 600);
   ultimoCompacto = compacto;
 })();

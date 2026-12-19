@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa do atalho · Atalho IA</title>
+<meta name="description" content="Liste os passos de uma tarefa da sua empresa e veja onde a inteligência artificial pode cortar caminho. Grátis, sem cadastro.">
+<meta name="theme-color" content="#0A1220">
+<link rel="canonical" href="https://atalho.ia.br/mapa">
+<link rel="icon" type="image/svg+xml" href="assets/simbolo-tecla.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/avatar-instagram-1080.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Atalho IA">
+<meta property="og:title" content="Mapa do atalho: onde a IA corta caminho na sua tarefa">
+<meta property="og:description" content="Liste os passos de uma tarefa e veja quais a IA pode assumir.">
+<meta property="og:url" content="https://atalho.ia.br/mapa">
+<meta property="og:image" content="https://atalho.ia.br/assets/og-atalho-ia.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=6.0">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="pagina-mapa">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sym" viewBox="0 0 120 120">
+    <path d="M30 88 V28 H90" fill="none" stroke="#8A97AB" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <path d="M30 88 L88 30" fill="none" stroke="#FF6A2B" stroke-width="12" stroke-linecap="round"/>
+    <path d="M60 28 H90 V58" fill="none" stroke="#FF6A2B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="30" cy="88" r="9" fill="#FF6A2B"/>
+  </symbol>
+  <symbol id="seta" viewBox="0 0 24 24"><path d="M6 18 L18 6 M9 6 H18 V15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a class="skip" href="#mapa">Pular para o conteúdo</a>
+<header class="nav">
+  <div class="nav__pill">
+    <a class="marca" href="./" aria-label="Atalho IA, página inicial">
+      <span class="marca__tecla"><svg><use href="#sym"/></svg></span>
+      <span class="marca__nome">atalho</span><span class="marca__ia">IA</span>
+    </a>
+    <div class="nav__acoes"><a class="btn btn--claro btn--sm" href="./">Voltar ao site</a></div>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="secao secao--mapa" id="mapa" aria-labelledby="mapa-titulo">
+    <div class="wrap">
+      <header class="cab">
+        <p class="rotulo">Mapa do atalho</p>
+        <h1 id="mapa-titulo" class="mapa__h1">Desenhe o caminho da sua tarefa.</h1>
+        <p class="cab__sub">Liste os passos que a sua equipe faz hoje. O mapa mostra o caminho longo e onde a IA pode cortar caminho.</p>
+      </header>
+      <div class="mapa">
+        <div class="mapa__editor">
+          <p class="mapa__eti mono">Comece por um exemplo ou escreva o seu</p>
+          <div class="mapa__exemplos" role="group" aria-label="Exemplos prontos">
+            <button type="button" class="calc__chip" data-exemplo="clinica">Clínica</button>
+            <button type="button" class="calc__chip" data-exemplo="loja">Loja</button>
+            <button type="button" class="calc__chip" data-exemplo="escritorio">Escritório</button>
+            <button type="button" class="calc__chip" data-exemplo="agro">Agro</button>
+          </div>
+          <ol class="mapa__passos" id="mapa-passos"></ol>
+          <button type="button" class="mapa__mais" id="mapa-mais"><span aria-hidden="true">+</span> Adicionar passo</button>
+        </div>
+        <div class="mapa__quadro">
+          <svg class="mapa__svg" id="mapa-svg" viewBox="0 0 640 470" role="img" aria-labelledby="mapa-desc"><desc id="mapa-desc">Mapa dos passos da tarefa</desc></svg>
+          <div class="mapa__resumo" id="mapa-resumo" aria-live="polite"></div>
+          <div class="mapa__acoes">
+            <button type="button" class="btn btn--laranja" id="mapa-atalho" data-ima>Desenhar o atalho <svg aria-hidden="true"><use href="#seta"/></svg></button>
+            <button type="button" class="btn btn--escuro" id="mapa-baixar">Baixar imagem</button>
+            <button type="button" class="btn btn--escuro" id="mapa-whats">Enviar no WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap rodape__in">
+    <p>O caminho mais curto entre o seu problema e a solução.</p>
+    <p class="mono rodape__copy">© 2026 Atalho IA</p>
+  </div>
+</footer>
+
+<script src="tec-cerebro.js?v=6.0"></script>
+<script src="mascote.js?v=6.0"></script>
+<script src="mapa.js?v=6.0"></script>
+</body>
+</html>

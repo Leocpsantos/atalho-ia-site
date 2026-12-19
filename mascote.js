@@ -217,6 +217,7 @@
   function falar(texto, botoes) {
     // uma fala nova cancela o "fechar sozinho" da fala anterior (senão ele fecharia o convite)
     clearTimeout(timerRapido);
+    raiz.classList.remove("convite", "discreto");
     fala.textContent = texto;
     acoes.innerHTML = "";
     (botoes || []).forEach(([rotulo, acao, principal]) => {
@@ -247,16 +248,15 @@
   }
   window.addEventListener("resize", encaixarBalao);
   raiz.addEventListener("transitionend", (e) => { if (e.target === raiz) encaixarBalao(); });
-  function calar() { balao.hidden = true; }
+  function calar() { balao.hidden = true; raiz.classList.remove("convite"); }
 
   /* ---------- Tour pelo site ---------- */
   const PASSOS = [
     { alvo: ".paleta", texto: "Comece por aqui: escreva o que toma o seu tempo e aperte Enter. A mensagem chega direto no nosso WhatsApp." },
-    { alvo: ".bento", texto: "Estas são demonstrações do que dá para construir: atendimento no WhatsApp, leitura de contratos, painéis e sistemas." },
+    { alvo: ".bento", texto: "Estas são exemplos do que dá para construir: leitura de contratos, painéis e sistemas." },
     { alvo: ".calc__resultado", texto: "Na calculadora, você ajusta os números e vê quantas horas por mês uma tarefa repetitiva custa." },
-    { alvo: ".mapa__quadro", texto: "No mapa do atalho, você lista os passos de uma tarefa e vê o caminho longo e onde a IA corta caminho. Dá para baixar a imagem." },
     { alvo: "#acorde", texto: "O processo tem quatro passos. Você sabe o prazo e o valor antes de começar." },
-    { alvo: ".setores", texto: "Escolha o seu setor para ver exemplos e conversar com a gente sobre ele." },
+    { alvo: ".agente", texto: "Escolha o seu setor e veja a IA trabalhando: o que o cliente vê e o que acontece por trás." },
     { alvo: ".enter", texto: "Quando quiser conversar, é só apertar esta tecla. Ou clique no Tec para tirar dúvidas." },
   ];
   let passo = -1;
@@ -297,6 +297,7 @@
   function proximo() { if (passo < PASSOS.length - 1) irParaPasso(passo + 1); else concluirTour(); }
 
   function iniciarTour() {
+    if (!document.querySelector(".paleta")) { location.href = "./"; return; } // página do mapa: o tour fica na inicial
     fecharChat();
     emTour = true;
     raiz.classList.add("em-tour");
@@ -354,7 +355,7 @@
   }
   async function mostrarNoSite(alvo, poleiro, nome) {
     fecharChat();
-    if (alvo === "#topo") {
+    if (alvo === "#topo" && document.querySelector(".paleta")) {
       window.scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" });
       await aguardar(calmo ? 60 : 1000);
       feliz();
@@ -362,7 +363,7 @@
       return;
     }
     const sec = document.querySelector(alvo);
-    if (!sec) return;
+    if (!sec) { location.href = alvo === "#mapa" ? "mapa.html" : "./" + alvo; return; }
     await rolarAte(sec);
     const el = (poleiro && (sec.querySelector(poleiro) || document.querySelector(poleiro))) || sec.querySelector("h2") || sec;
     destacar(el);
@@ -379,7 +380,7 @@
   async function preencherCalculadora(a) {
     fecharChat();
     const sec = document.querySelector("#calculadora");
-    if (!sec) return;
+    if (!sec) { location.href = "./#calculadora"; return; }
     await rolarAte(sec, 70);
     if (a.tarefa) { const chip = sec.querySelector('.calc__chip[data-tarefa="' + a.tarefa + '"]'); if (chip) chip.click(); }
     ajustarControle("calc-min", a.minutos);
@@ -390,7 +391,7 @@
   async function montarMapa(a) {
     fecharChat();
     const sec = document.querySelector("#mapa");
-    if (!sec) return;
+    if (!sec) { location.href = "mapa.html?atalho&ex=" + encodeURIComponent(a.exemplo); return; }
     await rolarAte(sec, 70);
     const chip = sec.querySelector('[data-exemplo="' + a.exemplo + '"]');
     if (chip) chip.click();
@@ -568,17 +569,14 @@
 
   /* ---------- Entrada na primeira visita ---------- */
   function apresentar() {
-    falar("Oi! Aqui é o Tec, assistente da Atalho IA. Que tal um tour rápido pelo site? Leva 30 segundos.", [
+    // no celular não há espaço livre no topo: o tour fica só no clique no Tec
+    if (!fino || !document.querySelector(".paleta")) { guardar("tec-visto", "1"); return; }
+    falar("Oi! Um tour de 30 segundos?", [
       ["Mostrar o site", iniciarTour, true],
       ["Agora não", () => { guardar("tec-visto", "1"); calar(); }],
     ]);
-    setTimeout(() => {
-      if (!balao.hidden && acoes.children.length > 0 && fala.textContent.startsWith("Oi! Aqui é o Tec")) {
-        guardar("tec-visto", "1");
-        calar();
-        falarRapido("Fica pra depois, então. O tour está guardado: é só clicar no Tec.");
-      }
-    }, 9000);
+    raiz.classList.add("convite"); // ao lado do Tec, sem cobrir o título
+    setTimeout(() => { if (raiz.classList.contains("convite")) { guardar("tec-visto", "1"); calar(); } }, 9000);
   }
   if (ler("tec-visto")) {
     raiz.classList.add("pronto");
@@ -709,14 +707,12 @@
     [".tecla", ["Pisando na tecla certa.", "Tecla testada e aprovada."]],
     [".janela", ["Esse site aqui ficou bonito, hein?"]],
     [".cartao", ["Vista privilegiada daqui de cima.", "Esse cartão aguenta o peso do Tec? Aguenta."]],
-    [".setores__link", ["Achou o seu setor? O Tec espera."]],
+    [".agente", ["Olha a IA trabalhando. O Tec só assiste.", "Troca de setor aí: cada um tem o seu atalho."]],
     ["details", ["Dúvida? O Tec também tinha. Abre aí."]],
     ["h2", ["Sentado no título, que é pra ser notado.", "Daqui de cima o título parece até maior."]],
     [".projeto__link", ["Clica aí que o site está no ar de verdade."]],
     // (v4) mais degraus no começo da página, para a viagem não parar no topo
     [".hero__provas", ["Tudo verdade. O Tec confere.", "Sentado nas provas. Ninguém tira."]],
-    [".ferramentas", ["Essas ferramentas aqui o Tec usa todo dia.", "Pegando carona na esteira de ferramentas."]],
-    [".manifesto__txt", ["Esse texto aqui é o manifesto. Lê, vale a pena."]],
     [".cab", ["Cabeçalho firme. Dá pra ficar de pé."]],
     [".rotulo", ["Tecla de atalho de verdade. Experimenta no teclado."]],
   ];
@@ -729,8 +725,13 @@
   let ultimaFala = 0;
   function podeFalar(intervalo) { return Date.now() - ultimaFala > intervalo; }
   function comentar(texto, intervalo = 0) {
+    intervalo = Math.max(intervalo, fino ? 12000 : 40000); // fala pouco: o balão tapa o texto, ainda mais no celular
     if (!texto || !podeFalar(intervalo) || emTour || !chat.hidden) return;
     if (!balao.hidden && acoes.children.length > 0) return; // não atropela o convite do tour
+    // sem espaço livre para o balão, fica quieto
+    const bw = Math.min(310, window.innerWidth - 32), cabeca = chaoY() - sincY() - alt;
+    const be = Math.max(12, Math.min(window.innerWidth - 12 - bw, x + larg / 2 > window.innerWidth / 2 ? x + larg - bw : x));
+    if (tapaArea(be, be + bw, cabeca - 84, cabeca - 12)) return;
     ultimaFala = Date.now();
     falarRapido(texto);
   }
@@ -809,6 +810,7 @@
     quicar();
     const fila = motor.aoChao.splice(0);
     fila.forEach((f) => f());
+    setTimeout(desviar, 400);
   }
   function descer() {
     soltarDoDoc();
@@ -906,16 +908,54 @@
   }
 
   // voo até um elemento (ou até um ponto do chão, se el for nulo)
+  /* Lugar livre: o Tec não para em cima de título, botão ou campo. */
+  const NAO_TAPAR = ".painel__kpi, .mapa__dado, .mapa__svg, .tecla, .msg, .passo-ia, h1, h2, h3, .btn, .enter, .paleta, .wa, .cab__sub, input, select, summary, .calc__chip, .setor-tab, .projeto__link, .calc__mapa, .mapa__mais, .mapa__tirar, .rodape a, .rodape p, .final__contato";
+  function tapa(xl, pes, dono) { // quantos elementos importantes ficariam embaixo dele
+    return tapaArea(xl + 6, xl + larg - 6, pes - alt + 6, pes - 4, dono);
+  }
+  function tapaArea(e, d, c, b, dono) {
+    let n = 0;
+    document.querySelectorAll(NAO_TAPAR).forEach((q) => {
+      if (q === dono || q.closest(".tec, .cmdk, .atalhos, [hidden]") || q.classList.contains("oculto")) return;
+      const r = q.getBoundingClientRect();
+      if (r.width && r.left < d && r.right > e && r.top < b && r.bottom > c) n++;
+    });
+    return n;
+  }
+  function xLivre(min, max, desejado, pes, dono) {
+    if (!tapa(desejado, pes, dono)) return desejado;
+    const ops = [];
+    for (let i = 0; i <= 10; i++) ops.push(min + (max - min) * i / 10);
+    ops.sort((a, b) => Math.abs(a - desejado) - Math.abs(b - desejado));
+    const livre = ops.find((o) => !tapa(o, pes, dono));
+    return livre === undefined ? null : livre;
+  }
+  // parado no chão: anda para um lugar livre; se não houver, abaixa e deixa só a cabeça de fora
+  function desviar() {
+    if (motor.modo !== "chao" || noDoc || ocupado() || andando() || motor.sumido) { raiz.classList.remove("discreto"); return; }
+    if (x < 0) return;
+    const livre = xLivre(MARGEM, window.innerWidth - larg - MARGEM, x, chaoY());
+    raiz.classList.toggle("discreto", livre === null);
+    if (livre !== null && Math.abs(livre - x) > 4) andarAte(livre);
+  }
+
   function pularPara(el, xDesejado, estilo = "pulo") {
     if (calmo) return;
+    let xEscolhido = null;
+    if (el) {
+      const r = el.getBoundingClientRect(), max = Math.max(r.left, r.right - larg);
+      const quer = xDesejado != null ? Math.max(r.left, Math.min(max, xDesejado - larg / 2)) : r.left + Math.random() * (max - r.left);
+      xEscolhido = xLivre(r.left, max, quer, r.top, el);
+      if (xEscolhido === null) return; // sem lugar livre em cima desse elemento
+    }
+    raiz.classList.remove("discreto");
     soltarDoDoc();
     clearInterval(motor.vigia);
     if (motor.modo === "pulando") limparVoo();
     let x1, y1 = 0, dx = 0, alvoDoc = null;
     if (el) {
       const r = el.getBoundingClientRect();
-      const livre = Math.max(0, r.width - larg);
-      x1 = xDesejado != null ? Math.max(r.left, Math.min(r.right - larg, xDesejado - larg / 2)) : r.left + Math.random() * livre;
+      x1 = xEscolhido;
       y1 = chaoY() - r.top;
       dx = x1 - r.left;
       alvoDoc = r.top + window.scrollY;
@@ -975,6 +1015,7 @@
       colocar(x, 0);
       const fila = motor.aoChao.splice(0);
       fila.forEach((f) => f());
+      setTimeout(desviar, 400);
     }
   }
 
@@ -1183,6 +1224,7 @@
       if (yPag >= alturaRolavel - 4 && !falouNoFim) { falouNoFim = true; feliz(); comentar(proxima("fim", FALAS.fim), 3000); }
       else if (yPag < 40 && !falouNoTopo) { falouNoTopo = true; acenar(); comentar(proxima("topo", FALAS.topo), 3000); }
       else if (Math.random() < 0.3) piscar();
+      desviar();
     }
 
     function aoRolar() {
@@ -1253,6 +1295,8 @@
       if (x < -40 || x > window.innerWidth) { andarAte(MARGEM); return; }
       if (motor.modo === "pulando" || motor.modo === "caindo" || motor.modo === "grudado" || andando()) return;
       if (performance.now() - ultimaRolagem < 1200) return;
+      // o conteúdo pode ter mudado sem rolagem: confere se ainda está num lugar livre
+      if (motor.modo === "chao") { desviar(); if (andando() || (!fino && raiz.classList.contains("discreto"))) return; }
       const parado = Date.now() - ultimaAtividade;
       if (parado > 45000) {
         dormindo = true;

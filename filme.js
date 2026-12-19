@@ -73,10 +73,8 @@
     function cx(sel) { var e = document.querySelector(sel); if (!e) return null; var r = e.getBoundingClientRect(); return { t: r.top + sy, h: r.height, b: r.bottom + sy }; }
     function meio(sel, T) { var r = cx(sel); if (r) p.push([r.t + r.h / 2 - vh / 2, T]); }
     function par(sel, A, B) { var r = cx(sel); if (!r) return; if (r.h > vh * 1.05) p.push([r.t - vh * .12, A], [r.b - vh * .92, B]); else p.push([r.t + r.h / 2 - vh / 2, (A + B) / 2]); }
-    meio(".manifesto", 1);
     par("#demos", 1.95, 3.15);
     par("#calculadora", 3.85, 4.15);
-    par("#mapa", 4.85, 5.3);
     var pal = cx(".como__palco");
     if (pal && pal.h) p.push([pal.t + pal.h / 2 - vh * .8, 6], [pal.t + pal.h / 2 - vh * .45, 7]);
     var s = cx("#setores");
@@ -138,17 +136,25 @@
     if (parado) { seqN.baixar(Math.round(.9 / FIM * (F.n - 1))); return; }
     if (dia) { dia.width = F.w; dia.height = F.h; seqD = Sequencia(nome + "-dia", F.d); }
     medir();
-    var minha = vez, fila = [], vistos = {};
+    var minha = vez, fila = [], vistos = {}, esqueleto = 0, ativos = 0;
     function por(s, i, id) { if (!vistos[id + i]) { vistos[id + i] = 1; fila.push([s, i]); } }
+    // antes de rolar, só um esqueleto leve (1 quadro a cada 16); o resto vem na primeira rolagem, do mais perto para o mais longe
     [16, 8, 4, 2, 1].forEach(function (salto) {
+      if (salto === 8) esqueleto = fila.length;
       var i; for (i = 0; i < F.n; i += salto) por(seqN, i, "n");
       if (seqD) for (i = 0; i < F.d; i += salto) por(seqD, i, "d");
     });
-    function proximo() { if (minha !== vez || !fila.length) return; var f = fila.shift(); f[0].baixar(f[1]).then(proximo); }
-    seqN.baixar(Math.round(tab(pts, scrollY) / FIM * (F.n - 1))).then(function () { for (var k = 0; k < 6; k++) proximo(); });
+    function proximo() {
+      if (minha !== vez || !fila.length || (!rolou && esqueleto <= 0)) return;
+      var f = fila.shift(); esqueleto--; ativos++;
+      f[0].baixar(f[1]).then(function () { ativos--; proximo(); });
+    }
+    continuar = function () { for (var k = ativos; k < 6; k++) proximo(); };
+    seqN.baixar(Math.round(tab(pts, scrollY) / FIM * (F.n - 1))).then(function () { continuar(); });
   }
 
-  addEventListener("scroll", pedir, { passive: true });
+  var rolou = scrollY > 10, continuar = function () {};
+  addEventListener("scroll", function () { if (!rolou && scrollY > 10) { rolou = true; continuar(); } pedir(); }, { passive: true });
   document.addEventListener("visibilitychange", pedir);
   var espera;
   function remedir() {

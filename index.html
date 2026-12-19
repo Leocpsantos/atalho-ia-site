@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5.0">
+<link rel="stylesheet" href="styles.css?v=6.0">
 
 <script type="application/ld+json">
 {
@@ -45,6 +45,7 @@
 <script>
 /* Endereço oficial: leva quem chega pelo www ou pelo endereço antigo (.pages.dev) para atalho.ia.br */
 if (/^(www\.atalho\.ia\.br|atalho-ia-8l4\.pages\.dev)$/.test(location.hostname)) location.replace("https://atalho.ia.br" + location.pathname + location.search + location.hash);
+if (location.hash === "#mapa") location.replace("mapa.html"); /* o mapa ganhou página própria */
 document.documentElement.classList.add("js");
 /* Abertura: na primeira entrada da sessão (sem âncora) e sempre que a página é atualizada.
    Com "reduzir movimento" não aparece (?movimento na URL liga de novo, para testar). */
@@ -131,9 +132,14 @@ document.documentElement.classList.add("js");
 
       <!-- O logo vira a cena (desenhado por palco.js) -->
       <div class="palco" id="palco" aria-hidden="true"></div>
+      <script>/* reserva o lugar do palco desde o primeiro desenho (a página não pula) */document.getElementById("topo").classList.add("palco-pronto");</script>
 
       <div class="hero__base">
-      <p class="hero__sub">Criamos sistemas, automações, sites e painéis com IA, desenhados para a rotina da sua empresa. Comece dizendo o que toma o seu tempo.</p>
+      <p class="hero__sub">Sistemas, automações, sites e painéis com IA, feitos para a rotina da sua empresa.</p>
+      <div class="hero__acoes">
+        <a class="btn btn--laranja btn--g" id="hero-cta" href="#contato" data-wa data-ima>Chamar no WhatsApp <svg aria-hidden="true"><use href="#seta"/></svg></a>
+        <a class="btn btn--escuro btn--g" href="#setores">Ver no meu setor</a>
+      </div>
 
       <!-- Paleta de comando: demonstração e contato ao mesmo tempo -->
       <form class="paleta" id="paleta" autocomplete="off" novalidate>
@@ -152,32 +158,11 @@ document.documentElement.classList.add("js");
       </form>
 
       <ul class="hero__provas mono" aria-label="Diferenciais">
-        <li>Sob medida, sem sistema engessado</li>
+        <li>Conecta com WhatsApp, Planilhas, Excel e Power BI</li>
         <li>Atendimento online em todo o Brasil</li>
         <li>Você aprova cada etapa</li>
       </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ FERRAMENTAS ============ -->
-  <section class="ferramentas" aria-label="Ferramentas com que trabalhamos">
-    <p class="ferramentas__titulo mono">Conecta com o que a sua empresa já usa</p>
-    <div class="ferramentas__trilho">
-      <ul class="ferramentas__lista">
-        <li><i>◍</i>WhatsApp</li><li><i>▦</i>Google Planilhas</li><li><i>▤</i>Excel</li><li><i>▥</i>Power BI</li><li><i>✉</i>Gmail</li><li><i>◷</i>Google Agenda</li><li><i>⌘</i>Python</li><li><i>◆</i>Supabase</li><li><i>▣</i>PDF e documentos</li><li><i>◎</i>Sites e formulários</li>
-      </ul>
-      <ul class="ferramentas__lista" aria-hidden="true">
-        <li><i>◍</i>WhatsApp</li><li><i>▦</i>Google Planilhas</li><li><i>▤</i>Excel</li><li><i>▥</i>Power BI</li><li><i>✉</i>Gmail</li><li><i>◷</i>Google Agenda</li><li><i>⌘</i>Python</li><li><i>◆</i>Supabase</li><li><i>▣</i>PDF e documentos</li><li><i>◎</i>Sites e formulários</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ============ MANIFESTO ============ -->
-  <section class="manifesto" aria-label="Manifesto">
-    <div class="wrap">
-      <p class="manifesto__txt" id="manifesto" aria-hidden="true">Toda empresa tem tarefas que dão voltas: responder a mesma pergunta, copiar de uma planilha para outra, ler contratos inteiros para achar um prazo. <em>Nós desenhamos a linha reta.</em></p>
-      <p class="sr">Toda empresa tem tarefas que dão voltas: responder a mesma pergunta, copiar de uma planilha para outra, ler contratos inteiros para achar um prazo. Nós desenhamos a linha reta.</p>
     </div>
   </section>
 
@@ -186,22 +171,11 @@ document.documentElement.classList.add("js");
     <div class="wrap">
       <header class="cab">
         <p class="rotulo"><kbd title="Atalho: 1">1</kbd>Demonstrações</p>
-        <h2 id="demos-titulo" tabindex="-1">Atalhos que já funcionam hoje.</h2>
-        <p class="cab__sub">Exemplos do que dá para construir. Cada solução é ajustada aos dados, às ferramentas e ao jeito de trabalhar de quem vai usar.</p>
+        <h2 id="demos-titulo" tabindex="-1">Veja o que dá para construir.</h2>
+        <p class="cab__sub">Três exemplos. Cada solução é ajustada aos dados, às ferramentas e ao jeito de trabalhar de quem vai usar.</p>
       </header>
 
       <div class="bento">
-        <article class="cartao cartao--chat">
-          <div class="cartao__topo">
-            <span class="tag mono">Atendimento</span>
-            <h3>Responde clientes no WhatsApp a qualquer hora</h3>
-          </div>
-          <div class="chat" role="img" aria-label="Exemplo de conversa: o cliente pergunta se a empresa abre no sábado, o assistente responde o horário e reserva um atendimento às 10h.">
-            <div class="chat__cab"><span class="chat__avatar"><svg><use href="#sym"/></svg></span><span><b>Sua empresa</b><small>assistente online</small></span></div>
-            <div class="chat__msgs" id="chat"></div>
-          </div>
-        </article>
-
         <article class="cartao cartao--doc">
           <div class="cartao__topo">
             <span class="tag mono">Documentos</span>
@@ -247,12 +221,6 @@ document.documentElement.classList.add("js");
         </article>
       </div>
 
-      <ul class="servicos" aria-label="O que fazemos">
-        <li><b>Sistemas sob medida</b><span>Cadastros, controles e fluxos internos num só lugar.</span></li>
-        <li><b>Automações com IA</b><span>Atendimento, triagem, resumos e lembretes que rodam sozinhos.</span></li>
-        <li><b>Sites e landing pages</b><span>Rápidos, bonitos no celular e feitos para gerar contatos.</span></li>
-        <li><b>Painéis e relatórios</b><span>Seus números claros e atualizados, no Power BI ou na web.</span></li>
-      </ul>
     </div>
   </section>
 
@@ -289,40 +257,8 @@ document.documentElement.classList.add("js");
         <div class="calc__mes" id="calc-mes" aria-hidden="true"></div>
         <p class="calc__frase" id="calc-frase">São 5,5 dias inteiros de trabalho por mês só para responder clientes.</p>
         <p class="calc__ano mono" id="calc-ano">528 horas por ano</p>
-        <button type="button" class="btn btn--laranja" id="calc-cta" data-ima>Quero encurtar esse caminho <svg aria-hidden="true"><use href="#seta"/></svg></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ MAPA DO ATALHO ============ -->
-  <section class="secao secao--mapa" id="mapa" aria-labelledby="mapa-titulo">
-    <div class="wrap">
-      <header class="cab">
-        <p class="rotulo"><kbd title="Atalho: M">M</kbd>Mapa do atalho</p>
-        <h2 id="mapa-titulo" tabindex="-1">Desenhe o caminho da sua tarefa.</h2>
-        <p class="cab__sub">Liste os passos que a sua equipe faz hoje. O mapa mostra o caminho longo e onde a IA pode cortar caminho.</p>
-      </header>
-      <div class="mapa">
-        <div class="mapa__editor">
-          <p class="mapa__eti mono">Comece por um exemplo ou escreva o seu</p>
-          <div class="mapa__exemplos" role="group" aria-label="Exemplos prontos">
-            <button type="button" class="calc__chip" data-exemplo="clinica">Clínica</button>
-            <button type="button" class="calc__chip" data-exemplo="loja">Loja</button>
-            <button type="button" class="calc__chip" data-exemplo="escritorio">Escritório</button>
-            <button type="button" class="calc__chip" data-exemplo="agro">Agro</button>
-          </div>
-          <ol class="mapa__passos" id="mapa-passos"></ol>
-          <button type="button" class="mapa__mais" id="mapa-mais"><span aria-hidden="true">+</span> Adicionar passo</button>
-        </div>
-        <div class="mapa__quadro">
-          <svg class="mapa__svg" id="mapa-svg" viewBox="0 0 640 470" role="img" aria-labelledby="mapa-desc"><desc id="mapa-desc">Mapa dos passos da tarefa</desc></svg>
-          <div class="mapa__resumo" id="mapa-resumo" aria-live="polite"></div>
-          <div class="mapa__acoes">
-            <button type="button" class="btn btn--laranja" id="mapa-atalho" data-ima>Desenhar o atalho <svg aria-hidden="true"><use href="#seta"/></svg></button>
-            <button type="button" class="btn btn--escuro" id="mapa-baixar">Baixar imagem</button>
-            <button type="button" class="btn btn--escuro" id="mapa-whats">Enviar no WhatsApp</button>
-          </div>
-        </div>
+        <button type="button" class="btn btn--laranja btn--g" id="calc-cta" data-ima>Quero encurtar esse caminho <svg aria-hidden="true"><use href="#seta"/></svg></button>
+        <a class="calc__mapa" href="mapa.html">Ou desenhe a tarefa passo a passo no Mapa do atalho</a>
       </div>
     </div>
   </section>
@@ -363,23 +299,40 @@ document.documentElement.classList.add("js");
     </div>
   </section>
 
-  <!-- ============ SETORES ============ -->
+  <!-- ============ SETORES: a IA trabalhando (setores.js) ============ -->
   <section class="secao secao--areia" id="setores" aria-labelledby="setores-titulo">
     <div class="wrap">
       <header class="cab">
         <p class="rotulo rotulo--escuro"><kbd title="Atalho: 4">4</kbd>Setores</p>
-        <h2 id="setores-titulo" tabindex="-1">Cada setor tem o seu atalho.</h2>
+        <h2 id="setores-titulo" tabindex="-1">Veja a IA trabalhando no seu setor.</h2>
+        <p class="cab__sub">Escolha o seu e acompanhe a conversa com o cliente e os passos que a IA faz por trás.</p>
       </header>
-      <ul class="setores">
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Jurídico</span><span class="setores__ex">Triagem de documentos, primeiro atendimento e painel de prazos.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Contabilidade</span><span class="setores__ex">Documentos dos clientes organizados e relatórios automáticos.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Agro e usinas</span><span class="setores__ex">Controle de máquinas, relatórios de safra e resumo de laudos.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Comércio</span><span class="setores__ex">Atendimento no WhatsApp, descrições do catálogo e relatórios de vendas.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Saúde</span><span class="setores__ex">Confirmação de consultas, lembretes e menos faltas.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Educação</span><span class="setores__ex">Comunicação com alunos e famílias e materiais organizados.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Marketing</span><span class="setores__ex">Textos no tom da marca e relatórios de resultado.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-        <li><a class="setores__link" href="#contato"><span class="setores__nome">Serviços</span><span class="setores__ex">Agendamento, lembrete na véspera e orçamentos mais rápidos.</span><svg class="setores__seta" aria-hidden="true"><use href="#seta"/></svg></a></li>
-      </ul>
+      <div class="setor-tabs" role="tablist" aria-label="Setores">
+        <button type="button" class="setor-tab" role="tab" id="st-juridico" data-setor="juridico" aria-controls="agente" aria-selected="true">Jurídico</button>
+        <button type="button" class="setor-tab" role="tab" id="st-contabil" data-setor="contabil" aria-controls="agente" aria-selected="false" tabindex="-1">Contabilidade</button>
+        <button type="button" class="setor-tab" role="tab" id="st-agro" data-setor="agro" aria-controls="agente" aria-selected="false" tabindex="-1">Agro e usinas</button>
+        <button type="button" class="setor-tab" role="tab" id="st-comercio" data-setor="comercio" aria-controls="agente" aria-selected="false" tabindex="-1">Comércio</button>
+        <button type="button" class="setor-tab" role="tab" id="st-saude" data-setor="saude" aria-controls="agente" aria-selected="false" tabindex="-1">Saúde</button>
+        <button type="button" class="setor-tab" role="tab" id="st-educacao" data-setor="educacao" aria-controls="agente" aria-selected="false" tabindex="-1">Educação</button>
+        <button type="button" class="setor-tab" role="tab" id="st-marketing" data-setor="marketing" aria-controls="agente" aria-selected="false" tabindex="-1">Marketing</button>
+        <button type="button" class="setor-tab" role="tab" id="st-servicos" data-setor="servicos" aria-controls="agente" aria-selected="false" tabindex="-1">Serviços</button>
+      </div>
+      <div class="agente" id="agente" role="tabpanel" aria-labelledby="st-juridico">
+        <div class="agente__chat">
+          <p class="agente__eti mono"><span>WhatsApp da empresa</span><span>exemplo</span></p>
+          <div class="agente__msgs" id="agente-msgs"></div>
+        </div>
+        <div class="agente__log">
+          <p class="agente__eti mono"><span>O que a IA faz</span><button type="button" class="agente__replay" id="agente-replay">Ver de novo</button></p>
+          <ol class="agente__passos" id="agente-passos"></ol>
+        </div>
+        <div class="agente__pe">
+          <p class="agente__antes"><b class="mono">antes</b><span id="agente-antes"></span></p>
+          <p class="agente__depois"><b class="mono">atalho</b><span id="agente-depois"></span></p>
+          <a class="btn btn--laranja" id="agente-cta" href="#contato" data-wa>Quero isso no meu setor <svg aria-hidden="true"><use href="#seta"/></svg></a>
+        </div>
+        <noscript><p>Triagem de documentos, atendimento, agenda, lembretes e relatórios, adaptados a cada setor.</p></noscript>
+      </div>
     </div>
   </section>
 
@@ -391,8 +344,7 @@ document.documentElement.classList.add("js");
         <h2 id="projeto-titulo" tabindex="-1">Site para a Altrão &amp; Pocibom Advogados.</h2>
         <dl class="ficha">
           <div><dt class="mono">desafio</dt><dd>Reunir num lugar só as áreas de atuação, os sócios e o contato do escritório, com um visual à altura da marca.</dd></div>
-          <div><dt class="mono">solução</dt><dd>Página única com as seis áreas de atuação, os dois sócios, perguntas frequentes e contato direto pelo WhatsApp com cada advogado, dentro das regras de publicidade da OAB.</dd></div>
-          <div><dt class="mono">resultado</dt><dd>No ar com domínio próprio, rápido no celular e no computador.</dd></div>
+          <div><dt class="mono">solução</dt><dd>Página única com as áreas de atuação, os sócios, as dúvidas frequentes e o WhatsApp de cada advogado, dentro das regras de publicidade da OAB. No ar, com domínio próprio.</dd></div>
         </dl>
         <a class="projeto__link" href="https://altraoepocibomadv.com.br" target="_blank" rel="noopener">
           <span>Ver o site no ar</span><span class="mono">altraoepocibomadv.com.br</span><svg aria-hidden="true"><use href="#seta"/></svg>
@@ -432,10 +384,6 @@ document.documentElement.classList.add("js");
           <p>O prazo é combinado na proposta. Projetos maiores são divididos em etapas, para você já usar as partes prontas.</p>
         </details>
         <details>
-          <summary>Vocês atendem em todo o Brasil?</summary>
-          <p>Sim. O atendimento é online, por videochamada e WhatsApp, e vale para qualquer cidade do país.</p>
-        </details>
-        <details>
           <summary>E os dados da minha empresa?</summary>
           <p>Seus dados são usados só no seu projeto, com acesso restrito e respeitando a LGPD. Na proposta, explicamos quais ferramentas vão acessar os dados. Sempre que possível, a solução fica em contas da própria empresa, e você mantém o controle.</p>
         </details>
@@ -453,8 +401,8 @@ document.documentElement.classList.add("js");
     <div class="wrap final__in">
       <h2 id="final-titulo" tabindex="-1">Pronto para pegar o atalho?</h2>
       <p class="final__sub">Uma conversa rápida no WhatsApp para entender o seu caso. Sem compromisso.</p>
-      <a class="enter" href="#contato" data-wa data-ima aria-label="Conversar no WhatsApp">
-        <span class="enter__topo"><span class="enter__seta" aria-hidden="true">↵</span><span class="enter__txt">Enter</span></span>
+      <a class="enter" href="#contato" data-wa data-ima>
+        <span class="enter__topo"><span class="enter__seta" aria-hidden="true">↵</span><span class="enter__txt"><small>Enter</small>Chamar no WhatsApp</span></span>
       </a>
       <p class="final__dica mono">Clique na tecla ou pressione <kbd>Enter</kbd></p>
       <div class="final__contato">
@@ -495,15 +443,15 @@ document.documentElement.classList.add("js");
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.1c-2 0-3.9-.6-5.5-1.6l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6 0-5.8 4.7-10.5 10.6-10.5s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.300-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
 </a>
 
-<script src="intro.js?v=5.0"></script>
-<script src="script.js?v=5.0"></script>
-<script src="cursor.js?v=5.0"></script>
-<script src="tec-cerebro.js?v=5.0"></script>
-<script src="mascote.js?v=5.0"></script>
-<script src="interacoes.js?v=5.0"></script>
-<script src="mapa.js?v=5.0"></script>
-<script src="palco.js?v=5.0"></script>
-<script src="trilho.js?v=5.0"></script>
-<script src="filme.js?v=5.0"></script>
+<script src="intro.js?v=6.0"></script>
+<script src="script.js?v=6.0"></script>
+<script src="cursor.js?v=6.0"></script>
+<script src="tec-cerebro.js?v=6.0"></script>
+<script src="mascote.js?v=6.0"></script>
+<script src="interacoes.js?v=6.0"></script>
+<script src="setores.js?v=6.0"></script>
+<script src="palco.js?v=6.0" onerror="document.getElementById('topo').classList.remove('palco-pronto')"></script>
+<script src="trilho.js?v=6.0"></script>
+<script src="filme.js?v=6.0"></script>
 </body>
 </html>

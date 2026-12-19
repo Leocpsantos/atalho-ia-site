@@ -1,7 +1,6 @@
 /* ==========================================================
    Atalho IA · interações extras
    1. Atalhos de teclado do site (? mostra a lista)
-   2. Prévia flutuante nos setores, que segue o cursor
    3. Faixa de texto que responde à velocidade da rolagem
    4. Topo com profundidade ao rolar
    5. Perguntas frequentes abrindo com animação
@@ -47,7 +46,7 @@
   const ATALHOS = [
     { tecla: "1", nome: "Demonstrações", acao: irPara("#demos") },
     { tecla: "2", nome: "Calculadora", acao: irPara("#calculadora") },
-    { tecla: "M", nome: "Mapa do atalho", acao: irPara("#mapa") },
+    { tecla: "M", nome: "Mapa do atalho", acao: () => { location.href = "mapa.html"; } },
     { tecla: "3", nome: "Como funciona", acao: irPara("#como") },
     { tecla: "4", nome: "Setores", acao: irPara("#setores") },
     { tecla: "5", nome: "Projeto entregue", acao: irPara("#projeto") },
@@ -124,72 +123,6 @@
     avisar(a.tecla, a.nome);
     if (a.tecla === "3") apertarTeclaVisual();
   });
-
-  /* ==========================================================
-     2. Prévia flutuante nos setores
-     ========================================================== */
-  const PREVIAS = {
-    "Jurídico": ["Abrir documento por documento e procurar prazos.", "Documentos separados e prazos avisados sozinhos."],
-    "Contabilidade": ["Cobrar e organizar papéis de cada cliente à mão.", "Arquivos chegam classificados por cliente e mês."],
-    "Agro e usinas": ["Planilha solta para cada máquina e cada safra.", "Um painel com revisões e números da safra."],
-    "Comércio": ["Responder preço e estoque o dia inteiro.", "Atendimento no WhatsApp que responde na hora."],
-    "Saúde": ["Ligar um por um para confirmar consultas.", "Confirmação e lembrete automáticos, menos faltas."],
-    "Educação": ["Recados repetidos para cada família.", "Comunicação organizada e materiais no lugar."],
-    "Marketing": ["Começar todo texto e relatório do zero.", "Rascunhos no tom da marca e relatórios prontos."],
-    "Serviços": ["Agenda no papel e cliente que esquece.", "Agendamento online e lembrete na véspera."],
-  };
-  const setores = $(".setores");
-  if (setores && fino && !calmo) {
-    const card = document.createElement("div");
-    card.className = "previa";
-    card.setAttribute("aria-hidden", "true");
-    card.innerHTML = `
-      <p class="previa__eti mono">atalho típico</p>
-      <p class="previa__titulo"></p>
-      <div class="previa__linha previa__linha--antes"><span class="mono">antes</span><p></p></div>
-      <div class="previa__linha previa__linha--depois"><span class="mono">atalho</span><p></p></div>`;
-    document.body.appendChild(card);
-    const tit = $(".previa__titulo", card);
-    const antes = $(".previa__linha--antes p", card);
-    const depois = $(".previa__linha--depois p", card);
-
-    const alvo = { x: 0, y: 0 };
-    const pos = { x: 0, y: 0 };
-    let ativo = false;
-    let rodando = false;
-    function loop() {
-      const vx = alvo.x - pos.x;
-      pos.x += vx * 0.16;
-      pos.y += (alvo.y - pos.y) * 0.16;
-      const giro = Math.max(-8, Math.min(8, vx * 0.08));
-      card.style.transform = "translate3d(" + pos.x.toFixed(1) + "px," + pos.y.toFixed(1) + "px,0) rotate(" + giro.toFixed(2) + "deg)";
-      if (ativo || Math.abs(vx) > 0.5) requestAnimationFrame(loop);
-      else rodando = false;
-    }
-    $$(".setores__link", setores).forEach((link) => {
-      const nome = $(".setores__nome", link).textContent.trim();
-      const dados = PREVIAS[nome];
-      if (!dados) return;
-      link.addEventListener("pointerenter", (e) => {
-        tit.textContent = nome;
-        antes.textContent = dados[0];
-        depois.textContent = dados[1];
-        if (!ativo) { pos.x = e.clientX + 28; pos.y = e.clientY - 60; }
-        ativo = true;
-        card.classList.add("visivel");
-        if (!rodando) { rodando = true; requestAnimationFrame(loop); }
-      });
-      link.addEventListener("pointermove", (e) => {
-        // o cartão fica à direita do cursor, ou à esquerda perto da borda
-        const largura = 300;
-        const lado = e.clientX + largura + 48 > window.innerWidth ? -largura - 28 : 28;
-        alvo.x = e.clientX + lado;
-        alvo.y = e.clientY - 70;
-      });
-    });
-    setores.addEventListener("pointerleave", () => { ativo = false; card.classList.remove("visivel"); });
-    window.addEventListener("scroll", () => { if (ativo) { ativo = false; card.classList.remove("visivel"); } }, { passive: true });
-  }
 
   /* ==========================================================
      3. Faixa que responde à velocidade da rolagem

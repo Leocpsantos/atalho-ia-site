@@ -365,12 +365,12 @@
     { id: "topo", nome: "o topo", re: /\b(topo|inicio|comeco|home|la em cima|pagina inicial)\b/, alvo: "#topo" },
     { id: "como", nome: "como funciona", re: /\b(como funciona|processo|passos|etapas|teclas)\b/, alvo: "#como", poleiro: "#acorde .tecla" },
     { id: "demos", nome: "as demonstrações", re: /\b(demonstra\w*|demos?|exemplos?)\b/, alvo: "#demos", poleiro: ".bento .cartao" },
-    { id: "servicos", nome: "os serviços", re: /\b(servicos?)\b/, alvo: ".servicos" },
-    { id: "setores", nome: "os setores", re: /\b(setor|setores|areas?|segmentos?)\b/, alvo: "#setores", poleiro: ".setores__link" },
+    { id: "servicos", nome: "os serviços", re: /\b(servicos?)\b/, alvo: "#demos", poleiro: ".bento .cartao" },
+    { id: "setores", nome: "os setores", re: /\b(setor|setores|areas?|segmentos?)\b/, alvo: "#setores", poleiro: ".agente" },
     { id: "projeto", nome: "o projeto entregue", re: /\b(projeto|projetos|portfolio|case|trabalhos?|escritorio de advocacia|advogados)\b/, alvo: "#projeto", poleiro: ".janela" },
     { id: "duvidas", nome: "as dúvidas", re: /\b(duvidas?|perguntas?|faq)\b/, alvo: "#duvidas", poleiro: ".duvidas__lista details" },
     { id: "contato", nome: "o contato", re: /\b(contato|enter|final|fim da pagina|rodape|la embaixo)\b/, alvo: "#contato", poleiro: ".enter" },
-    { id: "ferramentas", nome: "as ferramentas", re: /\b(ferramentas|integracoes)\b/, alvo: ".ferramentas" },
+    { id: "ferramentas", nome: "as ferramentas", re: /\b(ferramentas|integracoes)\b/, alvo: "#topo" },
   ];
   const EXEMPLOS_MAPA = [
     ["clinica", "clínica", /\b(clinica|consultorio|saude|medic\w*|dentista)\b/],

@@ -30,14 +30,6 @@ $$("[data-wa]").forEach((a) => {
   a.rel = "noopener";
 });
 
-$$(".setores__link").forEach((a) => {
-  const setor = $(".setores__nome", a).textContent;
-  a.href = linkWhats("Olá! Vim pelo site da Atalho IA. Quero conhecer os atalhos para o setor: " + setor + ".");
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.setAttribute("aria-label", setor + ": conversar no WhatsApp");
-});
-
 /* ---------- Navegação ---------- */
 const nav = $(".nav");
 const menu = $("#menu");
@@ -261,50 +253,6 @@ if (semMovimento) {
   rodarDemo();
 }
 
-/* ---------- Manifesto: palavras acendem com a rolagem ---------- */
-const manifesto = $("#manifesto");
-(function dividirPalavras(el) {
-  const nos = Array.from(el.childNodes);
-  el.innerHTML = "";
-  nos.forEach((no) => {
-    const alvo = no.nodeType === 3 ? el : el.appendChild(no.cloneNode(false));
-    (no.textContent || "").split(/(\s+)/).forEach((pedaco) => {
-      if (!pedaco) return;
-      if (/^\s+$/.test(pedaco)) { alvo.appendChild(document.createTextNode(pedaco)); return; }
-      const s = document.createElement("span");
-      s.className = "p";
-      s.textContent = pedaco;
-      alvo.appendChild(s);
-    });
-  });
-})(manifesto);
-const palavras = $$(".p", manifesto);
-let quadroManifesto = 0;
-let manifestoTopo = 0, manifestoAltura = 1;
-function medirManifesto() { const r = manifesto.getBoundingClientRect(); manifestoTopo = r.top + window.scrollY; manifestoAltura = r.height; }
-medirManifesto();
-window.addEventListener("resize", medirManifesto);
-if ("ResizeObserver" in window) new ResizeObserver(medirManifesto).observe(document.body);
-let ultimoAcesas = -1;
-function pedirAcender() {
-  if (quadroManifesto) return;
-  const topo = manifestoTopo - window.scrollY;
-  if (topo > window.innerHeight * 1.2 || topo + manifestoAltura < -window.innerHeight * 0.5) return;
-  quadroManifesto = requestAnimationFrame(() => { quadroManifesto = 0; acenderPalavras(); });
-}
-function acenderPalavras() {
-  const vh = window.innerHeight;
-  const topo = manifestoTopo - window.scrollY;
-  const prog = Math.min(1, Math.max(0, (vh * 0.85 - topo) / (manifestoAltura + vh * 0.35)));
-  const n = Math.round(prog * palavras.length);
-  if (n === ultimoAcesas) return;
-  ultimoAcesas = n;
-  palavras.forEach((p, i) => p.classList.toggle("acesa", i < n));
-}
-acenderPalavras();
-window.addEventListener("scroll", pedirAcender, { passive: true });
-window.addEventListener("resize", pedirAcender);
-
 /* ---------- Revelar ao rolar ---------- */
 const revelaveis = $$(".cab, .calc__painel, .servicos li, .acorde__item, .setores li, .projeto__txt, details, .final__in > *");
 // (v3) desligado: a transição de cada bloco entrando na tela pesava na rolagem; o conteúdo já aparece pronto
@@ -328,53 +276,6 @@ if (REVELAR_AO_ROLAR && "IntersectionObserver" in window && !semMovimento) {
 }
 
 /* ---------- Demonstrações ---------- */
-const CONVERSA = [
-  ["cli", "Oi! Vocês abrem no sábado?"],
-  ["ia", "Oi, Marina! Abrimos sim, das 8h às 12h. Quer reservar um horário?"],
-  ["cli", "Quero, às 10h"],
-  ["ia", "Pronto ✓ Reservado para sábado, às 10h. Você recebe um lembrete na sexta."],
-];
-const chat = $("#chat");
-let chatRodando = false;
-function hora() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
-function bolha(tipo, txt) {
-  const b = document.createElement("div");
-  b.className = "msg msg--" + tipo;
-  b.textContent = txt;
-  const s = document.createElement("small");
-  s.textContent = hora();
-  b.appendChild(s);
-  chat.appendChild(b);
-}
-async function rodarChat() {
-  if (chatRodando) return;
-  chatRodando = true;
-  const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  // roda 3 vezes e para na conversa completa; pausa fora da tela
-  for (let ciclo = 0; ciclo < 3; ciclo++) {
-    while (!chatVisivel || document.hidden) await pausa(500);
-    chat.innerHTML = "";
-    for (const [tipo, txt] of CONVERSA) {
-      if (tipo === "ia") {
-        const d = document.createElement("div");
-        d.className = "msg msg--ia msg--digitando";
-        d.innerHTML = "<i></i><i></i><i></i>";
-        chat.appendChild(d);
-        await pausa(1100);
-        d.remove();
-      } else {
-        await pausa(700);
-      }
-      bolha(tipo, txt);
-      await pausa(500);
-    }
-    if (ciclo < 2) await pausa(5200);
-  }
-}
-let chatVisivel = false;
-if (semMovimento || !("IntersectionObserver" in window)) CONVERSA.forEach(([t, x]) => bolha(t, x));
-else new IntersectionObserver(([e]) => { chatVisivel = e.isIntersecting; }).observe(chat);
-
 function contar(el) {
   const alvo = Number(el.dataset.alvo);
   const fmt = (n) => "R$ " + Math.round(n).toLocaleString("pt-BR");
@@ -394,7 +295,6 @@ if ("IntersectionObserver" in window) {
       if (!it.isIntersecting) return;
       const c = it.target;
       c.classList.add("ativo");
-      if (c.classList.contains("cartao--chat") && !semMovimento) rodarChat();
       if (c.classList.contains("cartao--painel")) contar($(".painel__num", c));
       ioDemo.unobserve(c);
     });
@@ -534,7 +434,9 @@ const wa = $(".wa");
 if ("IntersectionObserver" in window) {
   const vis = { hero: true, contato: false };
   const atualizarWa = () => wa.classList.toggle("oculto", vis.hero || vis.contato);
-  new IntersectionObserver(([e]) => { vis.hero = e.isIntersecting; heroVisivel = e.isIntersecting; atualizarWa(); }, { threshold: 0.25 }).observe(hero);
+  new IntersectionObserver(([e]) => { heroVisivel = e.isIntersecting; }, { threshold: 0.1 }).observe(hero);
+  // o botão flutuante só some quando já há um botão do WhatsApp à vista
+  new IntersectionObserver(([e]) => { vis.hero = e.isIntersecting; atualizarWa(); }).observe($("#hero-cta"));
   // (v3) sem tela, sem animação: o selo e a faixa de ferramentas param quando saem de vista
   const ioFora = new IntersectionObserver((itens) => itens.forEach((it) => it.target.classList.toggle("fora", !it.isIntersecting)));
   [hero, $(".ferramentas")].forEach((el) => el && ioFora.observe(el));
@@ -717,4 +619,4 @@ if (ponteiroFino && !semMovimento && feixe) {
   calcular();
 })();
 
-COMANDOS.splice(1, 0, { rotulo: "Calculadora de tempo", acao: () => irPara("#calculadora"), dica: "" }, { rotulo: "Mapa do atalho", acao: () => irPara("#mapa"), dica: "" });
+COMANDOS.splice(1, 0, { rotulo: "Calculadora de tempo", acao: () => irPara("#calculadora"), dica: "" }, { rotulo: "Mapa do atalho", acao: () => { location.href = "mapa.html"; }, dica: "" });
