@@ -360,16 +360,16 @@
      indo para a base de conhecimento. O mascote.js executa o resultado. */
   const PEDIDO = /\b(me mostr\w*|mostr\w*|me lev\w*|lev\w*|vai (para|pra|pro|ate|no|na)|va (para|pra|pro|ate)|ir (para|pra|pro|ate|no|na)|quero ver|deixa eu ver|abr\w*|rol\w*|desc\w*|sob\w*|sub\w*|volt\w*|naveg\w*|cade|onde fica|onde esta|me ensina|exib\w*|apresent\w*)\b/;
   const ALVOS = [
-    { id: "mapa", nome: "o mapa do atalho", re: /\bmapa\b/, alvo: "#mapa", poleiro: ".mapa__quadro" },
-    { id: "calculadora", nome: "a calculadora", re: /\b(calculadora|calcul\w*|conta de horas)\b/, alvo: "#calculadora", poleiro: ".calc__resultado" },
+    { id: "mapa", nome: "o mapa do atalho", re: /\bmapa\b/, alvo: "#mapa", foco: ".mapa__quadro" },
+    { id: "calculadora", nome: "a calculadora", re: /\b(calculadora|calcul\w*|conta de horas)\b/, alvo: "#calculadora", foco: ".calc__resultado" },
     { id: "topo", nome: "o topo", re: /\b(topo|inicio|comeco|home|la em cima|pagina inicial)\b/, alvo: "#topo" },
-    { id: "como", nome: "como funciona", re: /\b(como funciona|processo|passos|etapas|teclas)\b/, alvo: "#como", poleiro: "#acorde .tecla" },
-    { id: "demos", nome: "as demonstrações", re: /\b(demonstra\w*|demos?|exemplos?)\b/, alvo: "#demos", poleiro: ".bento .cartao" },
-    { id: "servicos", nome: "os serviços", re: /\b(servicos?)\b/, alvo: "#demos", poleiro: ".bento .cartao" },
-    { id: "setores", nome: "os setores", re: /\b(setor|setores|areas?|segmentos?)\b/, alvo: "#setores", poleiro: ".agente" },
-    { id: "projeto", nome: "o projeto entregue", re: /\b(projeto|projetos|portfolio|case|trabalhos?|escritorio de advocacia|advogados)\b/, alvo: "#projeto", poleiro: ".janela" },
-    { id: "duvidas", nome: "as dúvidas", re: /\b(duvidas?|perguntas?|faq)\b/, alvo: "#duvidas", poleiro: ".duvidas__lista details" },
-    { id: "contato", nome: "o contato", re: /\b(contato|enter|final|fim da pagina|rodape|la embaixo)\b/, alvo: "#contato", poleiro: ".enter" },
+    { id: "como", nome: "como funciona", re: /\b(como funciona|processo|passos|etapas|teclas)\b/, alvo: "#como", foco: "#acorde .tecla" },
+    { id: "demos", nome: "as demonstrações", re: /\b(demonstra\w*|demos?|exemplos?)\b/, alvo: "#demos", foco: ".bento .cartao" },
+    { id: "servicos", nome: "os serviços", re: /\b(servicos?)\b/, alvo: "#demos", foco: ".bento .cartao" },
+    { id: "setores", nome: "os setores", re: /\b(setor|setores|areas?|segmentos?)\b/, alvo: "#setores", foco: ".agente" },
+    { id: "projeto", nome: "o projeto entregue", re: /\b(projeto|projetos|portfolio|case|trabalhos?|escritorio de advocacia|advogados)\b/, alvo: "#projeto", foco: ".janela" },
+    { id: "duvidas", nome: "as dúvidas", re: /\b(duvidas?|perguntas?|faq)\b/, alvo: "#duvidas", foco: ".duvidas__lista details" },
+    { id: "contato", nome: "o contato", re: /\b(contato|enter|final|fim da pagina|rodape|la embaixo)\b/, alvo: "#contato", foco: ".enter" },
     { id: "ferramentas", nome: "as ferramentas", re: /\b(ferramentas|integracoes)\b/, alvo: "#topo" },
   ];
   const EXEMPLOS_MAPA = [
@@ -399,9 +399,9 @@
     const pediu = PEDIDO.test(n);
 
     // brincadeiras com o próprio Tec
-    if (/\b(pula|pule|salta|salte|danca|dance)\b/.test(n)) return { id: "comando", texto: sorteio(["Pulo encomendado, pulo entregue.", "Lá vai! Nota 10 na aterrissagem, por favor."]), acoes: [], sugestoes: ["Me mostra a calculadora", "Gruda no cursor"], executar: { tipo: "tec", acao: "pular" } };
-    if (/\b(gruda|grude|segue|siga|pega|pegue)\b.*\b(cursor|mouse|ponteiro|setinha)\b/.test(n)) return { id: "comando", texto: "Lá vai o Tec agarrar o seu cursor. Um clique e ele solta.", acoes: [], sugestoes: [], executar: { tipo: "tec", acao: "grudar" } };
-    if (/\b(some|suma|sai daqui|esconde|esconda|vai embora|xo)\b/.test(n)) return { id: "comando", texto: "Tá bom, o Tec sai de fininho. Volta quando você rolar a página.", acoes: [], sugestoes: [], executar: { tipo: "tec", acao: "sumir" } };
+    if (/\b(pula|pule|salta|salte|danca|dance)\b/.test(n)) return { id: "comando", texto: sorteio(["O Tec se aposentou dos pulos e agora fica no canto. Serve um aceno?", "Pular dá trabalho demais. Fica um aceno, que é o atalho."]), acoes: [], sugestoes: ["Me mostra a calculadora", "Me mostra o projeto"], executar: { tipo: "tec", acao: "acenar" } };
+    if (/\b(gruda|grude|segue|siga|pega|pegue)\b.*\b(cursor|mouse|ponteiro|setinha)\b/.test(n)) return { id: "comando", texto: "O Tec não sai do canto. De lá, os olhos acompanham o mouse, quando tem um por perto.", acoes: [], sugestoes: ["Me mostra a calculadora", "Me mostra o projeto"] };
+    if (/\b(some|suma|sai daqui|esconde|esconda|vai embora|xo)\b/.test(n)) return { id: "comando", texto: "Tá bom, o Tec se abaixa no canto. Para chamar de volta, é só clicar nele.", acoes: [], sugestoes: [], executar: { tipo: "tec", acao: "abaixar" } };
 
     // calculadora com números: "calcula 2 horas por dia com 3 pessoas"
     const tempo = extrairTempo(texto);
@@ -437,8 +437,8 @@
     if (!a) return null;
     const textos = a.id === "topo"
       ? ["Subindo tudo de uma vez. Isso sim é atalho.", "Topo, chegando! Segura aí."]
-      : ["Bora! O Tec leva você até " + a.nome + ".", "Atalho ativado: indo para " + a.nome + ".", "Segura que o Tec vai na frente: " + a.nome + "."];
-    return { id: "comando", texto: sorteio(textos), acoes: [], sugestoes: ["Me mostra a calculadora", "Volta pro topo"].filter((s) => normalizar(s) !== n), executar: { tipo: "mostrar", alvo: a.alvo, poleiro: a.poleiro || null, nome: a.nome } };
+      : ["Bora! Mostrando " + a.nome + ".", "Atalho ativado: indo para " + a.nome + ".", "O Tec fica no canto, a página vai até lá: " + a.nome + "."];
+    return { id: "comando", texto: sorteio(textos), acoes: [], sugestoes: ["Me mostra a calculadora", "Volta pro topo"].filter((s) => normalizar(s) !== n), executar: { tipo: "mostrar", alvo: a.alvo, foco: a.foco || null, nome: a.nome } };
   }
 
   /* ---------- Contexto da conversa ---------- */

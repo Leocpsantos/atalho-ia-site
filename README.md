@@ -9,7 +9,7 @@ Site da **Atalho IA**: sistemas, automações, sites e painéis com inteligênci
 ## O que tem no site
 
 - **Paleta de comando no topo:** o visitante digita o que toma o tempo dele e a mensagem vai direto para o WhatsApp.
-- **Tec, o mascote:** uma tecla com olhos de LED que pisca, acena, segue o cursor e faz um tour de 6 passos na primeira visita. Ao ser clicado, abre um assistente que roda no próprio navegador, sem servidor e sem custo (`tec-cerebro.js`). Ele entende cerca de 45 assuntos, sinônimos e erros de digitação, e manda para o WhatsApp o que não sabe responder.
+- **Tec, o mascote:** uma tecla com olhos de LED, parada no canto da tela, que respira, pisca, acena e acompanha o cursor com os olhos. Oferece um tour de 6 passos na primeira visita. Ao ser clicado, abre um assistente que roda no próprio navegador, sem servidor e sem custo (`tec-cerebro.js`). Ele entende cerca de 45 assuntos, sinônimos e erros de digitação, e manda para o WhatsApp o que não sabe responder.
 - **A IA trabalhando, por setor:** o visitante escolhe um de 8 setores e vê a conversa no WhatsApp e os passos que a IA faz por trás, com o último passo sempre de uma pessoa.
 - **Mapa do atalho (`/mapa`):** numa página própria, o visitante lista os passos de uma tarefa, o site desenha o caminho longo e traça o atalho, marcando os passos que a IA pode assumir.
 - **Calculadora de tempo gasto:** minutos × pessoas × 22 dias úteis, com o resultado enviado ao WhatsApp.

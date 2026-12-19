@@ -574,7 +574,7 @@ details p { padding: 0 52px 26px 0; color: var(--texto-2); }
 
 /* ---------- WhatsApp flutuante ---------- */
 .wa {
-  position: fixed; z-index: 56; /* sempre acima do Tec */ right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  position: fixed; z-index: 56; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
   background: var(--laranja); box-shadow: 0 4px 0 #B8461A, 0 14px 34px rgba(0,0,0,.4); transition: transform .15s, opacity .3s;
 }
@@ -689,25 +689,22 @@ input[type="range"]:focus-visible { outline: 2px solid var(--laranja); outline-o
 
 /* ---------- Tec: mascote e assistente ---------- */
 .tec {
-  position: fixed; left: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 55;
-  transform: translate3d(16px, 0, 0); will-change: transform; /* posição e transição vêm do mascote.js */
-  visibility: hidden;
+  position: fixed; z-index: 55;
+  left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
 }
-.tec.pronto { visibility: visible; }
 .tec [hidden], .cmdk[hidden] { display: none !important; }
-.tec__boneco { display: block; width: 72px; height: 90px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tec__boneco { position: relative; display: block; width: 72px; height: 90px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* (v3) sem filtro de sombra: ele obrigava a redesenhar o Tec a cada quadro */
 .tec__boneco:focus-visible { outline: 2px solid var(--laranja); outline-offset: 4px; border-radius: 18px; }
 .tec__svg { width: 100%; height: 100%; overflow: visible; }
 .tec__svg * { transform-box: fill-box; }
 
-/* respiração parada */
-.tec__corpo { transform-origin: 50% 100%; }
-@keyframes tec-flutua { 50% { transform: translateY(-3px); } }
+/* respiração: no SVG inteiro, para o navegador só mover a camada pronta */
+.tec__boneco > .tec__svg { transform-origin: 50% 94%; will-change: transform; animation: tec-respira 4.2s ease-in-out infinite; }
+@keyframes tec-respira { 50% { transform: scale(.992, 1.022); } }
 .tec__luz { transform-origin: center; }
-.tec.pensando .tec__luz { animation: tec-luz 2.4s ease-in-out infinite; }
+.tec.pensando .tec__luz { animation: tec-luz .6s ease-in-out infinite; }
 @keyframes tec-luz { 50% { transform: scale(1.35); opacity: .5; } }
-.tec.pensando .tec__luz { animation-duration: .6s; }
 
 /* piscar */
 .tec__olho { transform-origin: center; transition: transform .08s; }
@@ -723,20 +720,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--laranja); outline-o
 .tec.acenando .tec__braco--d { animation: tec-aceno 1.2s ease-in-out; }
 @keyframes tec-aceno { 15%, 45%, 75% { transform: rotate(-150deg); } 30%, 60% { transform: rotate(-115deg); } }
 
-/* andar */
-.tec__perna { transform-origin: 50% 0; }
-.tec.andando .tec__perna--e { animation: tec-passo .34s ease-in-out infinite alternate; }
-.tec.andando .tec__perna--d { animation: tec-passo .34s ease-in-out infinite alternate-reverse; }
-.tec.andando .tec__corpo { animation: tec-balanca .34s ease-in-out infinite alternate; }
-.tec.andando .tec__braco--e { animation: tec-braco .34s ease-in-out infinite alternate; }
-.tec.andando .tec__braco--d { animation: tec-braco .34s ease-in-out infinite alternate-reverse; }
-.tec.andando .tec__sombra { animation: tec-sombra .34s ease-in-out infinite alternate; transform-origin: center; }
-@keyframes tec-passo { from { transform: rotate(-18deg) translateY(-2px); } to { transform: rotate(18deg); } }
-@keyframes tec-balanca { from { transform: translateY(-4px) rotate(-3deg); } to { transform: translateY(0) rotate(3deg); } }
-@keyframes tec-braco { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
-@keyframes tec-sombra { from { transform: scaleX(.85); } to { transform: scaleX(1); } }
-.tec.para-esquerda .tec__olhos { transform: translateX(-4px) !important; }
-.tec.andando:not(.para-esquerda) .tec__olhos { transform: translateX(4px) !important; }
+/* a antena balança de leve */
+.tec__antena { transform-origin: 50% 100%; }
+.tec.antena .tec__antena { animation: tec-antena 1.6s ease-in-out; }
+@keyframes tec-antena { 20% { transform: rotate(11deg); } 45% { transform: rotate(-8deg); } 70% { transform: rotate(4deg); } }
 
 /* balão de fala */
 .tec__balao {
@@ -745,8 +732,6 @@ input[type="range"]:focus-visible { outline: 2px solid var(--laranja); outline-o
   box-shadow: 0 20px 50px rgba(0,0,0,.5); color: var(--texto); font-size: 14.5px; line-height: 1.5;
 }
 .tec__balao::after { content: ""; position: absolute; left: 30px; top: 100%; width: 14px; height: 14px; translate: 0 -7px; rotate: 45deg; background: var(--tinta); border-right: 1px solid var(--linha-2); border-bottom: 1px solid var(--linha-2); }
-.tec.balao-esquerda .tec__balao { left: auto; right: 0; }
-.tec.balao-esquerda .tec__balao::after { left: auto; right: 30px; }
 .tec__balao.entra { animation: tec-balao .3s cubic-bezier(.2,.8,.2,1); }
 @keyframes tec-balao { from { opacity: 0; translate: 0 8px; scale: .96; } }
 .tec__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -759,28 +744,37 @@ input[type="range"]:focus-visible { outline: 2px solid var(--laranja); outline-o
 .tec-msg__acoes .tec__btn { font-size: 13px; padding: 8px 11px; }
 
 /* convite do tour: uma linha, ao lado do Tec, sem cobrir o título */
-.tec.convite .tec__balao { left: calc(100% + 10px); right: auto; bottom: 16px; width: auto; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; white-space: nowrap; translate: none !important; }
+.tec.convite .tec__balao { left: calc(100% + 10px); right: auto; bottom: 16px; width: auto; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; white-space: nowrap; }
 .tec.convite .tec__balao::after { display: none; }
 .tec.convite .tec__acoes { margin-top: 0; flex-wrap: nowrap; }
 .tec__btn { min-height: 40px; }
-/* sem lugar livre no chão: abaixa e deixa só a cabeça de fora */
-.tec__boneco { transition: translate .35s cubic-bezier(.2,.8,.2,1), opacity .35s; }
-.tec.discreto .tec__boneco { translate: 0 84%; }
-.tec.discreto .tec__boneco:focus-visible, .tec.discreto .tec__boneco:hover { translate: 0 0; opacity: 1; }
+/* abaixado, só com os olhos de fora: a pedido (discreto) ou em telas sem margem livre ao lado do conteúdo */
+.tec__boneco { transition: translate .35s cubic-bezier(.2,.8,.2,1); }
+.tec__boneco::before { content: ""; position: absolute; inset: -8px 0 0; } /* alvo de toque de 44 px mesmo abaixado */
+.tec.discreto:not(.em-cena) .tec__boneco { translate: 0 62%; }
+@media (max-width: 1359px) {
+  .tec:not(.em-cena) .tec__boneco { translate: 0 62%; }
+  .rodape { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } /* o fim da página fica livre */
+}
+@media (min-width: 1360px) and (max-width: 1439px) {
+  .tec { left: 8px; }
+  .tec__boneco { width: 62px; height: 78px; }
+}
+.tec:not(.em-cena) .tec__boneco:focus-visible { translate: 0 0; }
+@media (hover: hover) { .tec:not(.em-cena) .tec__boneco:hover { translate: 0 0; } }
 
 /* destaque do tour */
 .tec-destaque { outline: 2px solid var(--laranja) !important; outline-offset: 8px; border-radius: 20px; box-shadow: 0 0 0 8px rgba(255, 106, 43, .1), 0 0 80px rgba(255, 106, 43, .22) !important; transition: box-shadow .4s, outline-color .4s; }
 
 /* janela do assistente */
 .tec-chat {
-  position: absolute; left: 0; bottom: calc(100% + 12px); width: min(370px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 140px));
+  position: absolute; left: 0; bottom: calc(100% + 12px); width: min(370px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 200px));
   display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;
   background: var(--tinta); border: 1px solid var(--linha-2); box-shadow: 0 30px 80px rgba(0,0,0,.55);
   animation: tec-balao .3s cubic-bezier(.2,.8,.2,1);
 }
 .tec-chat__cab { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-bottom: 1px solid var(--linha); }
 .tec-chat__avatar { width: 34px; height: 42px; flex: none; }
-.tec-chat__avatar .tec__corpo { animation: none; }
 .tec-chat__cab b { display: block; font: 700 16px/1.1 var(--f-display); }
 .tec-chat__cab small { display: block; font-size: 12px; color: var(--ok); }
 .tec-chat__fechar { margin-left: auto; width: 44px; height: 44px; border-radius: 9px; border: 1px solid var(--linha-2); background: var(--tinta-3); color: var(--texto); font-size: 20px; line-height: 1; cursor: pointer; }
@@ -803,8 +797,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--laranja); outline-o
 .tec-chat__nota { padding: 0 14px 10px; font-size: 12px; color: var(--nevoa); }
 
 @media (max-width: 640px) {
-  .tec__boneco { width: 58px; height: 72px; }
-  .tec-chat { max-height: calc(100vh - 130px); }
+  .tec__boneco { width: 48px; height: 60px; }
+  .tec-chat { max-height: calc(100vh - 170px); } /* abaixo do menu */
 }
 
 /* ---------- Mapa do atalho ---------- */
@@ -916,7 +910,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--laranja); outline-o
 /* ---------- Trilho lateral (telas largas) ----------
    O caminho pontilhado acompanha a leitura; cada parada é a tecla de atalho da seção. */
 .trilho { display: none; }
-@media (min-width: 1380px) and (hover: hover) {
+@media (min-width: 1380px) and (min-height: 640px) and (hover: hover) { /* em tela baixa, encostaria no Tec */
   .trilho {
     display: block; position: fixed; z-index: 55; left: max(22px, env(safe-area-inset-left, 0px)); top: 50%; translate: -12px -50%;
     opacity: 0; visibility: hidden; transition: opacity .35s, translate .35s, visibility .35s;
@@ -1006,99 +1000,12 @@ html.com-intro .intro.ja { animation: intro-sai .45s 0s cubic-bezier(.7, 0, .2, 
 @keyframes intro-aperta { 50% { translate: 0 8px; box-shadow: 0 2px 0 var(--sombra), inset 0 1px 0 rgba(255,255,255,.07); } }
 @keyframes intro-pop { from { opacity: 0; scale: .5; } }
 
-/* freada ao parar */
-.tec.freando .tec__svg { animation: tec-freia .45s ease-out; }
-@keyframes tec-freia { 30% { rotate: -7deg; } 60% { rotate: 3deg; } }
-
 /* Abertura: espera a tela estar pronta (intro.js põe .comeca), senão
    a pessoa perderia o começo enquanto as fontes carregam */
 html.com-intro .intro:not(.comeca), html.com-intro .intro:not(.comeca) * { animation-play-state: paused !important; }
 
-/* ---------- Tec livre (v3): no ar, quicando, pendurado no cursor, dormindo ---------- */
-.tec.no-ar .tec__perna--e { transform: rotate(-14deg) scaleY(.82); }
-.tec.no-ar .tec__perna--d { transform: rotate(14deg) scaleY(.82); }
-.tec.no-ar .tec__braco { transform: rotate(-135deg); }
-.tec.no-ar .tec__sombra { opacity: 0; }
-.tec.quique .tec__svg { animation: tec-quique .34s ease-out; }
-@keyframes tec-quique { 30% { scale: 1.14 .8; } 65% { scale: .94 1.07; } }
-
-.tec.grudado { pointer-events: none; }
-.tec.grudado .tec__braco { transform: rotate(-168deg); animation: none; }
-.tec.grudado .tec__perna--e { animation: tec-balanca-perna .5s ease-in-out infinite alternate; }
-.tec.grudado .tec__perna--d { animation: tec-balanca-perna .5s ease-in-out infinite alternate-reverse; }
-.tec.grudado .tec__olhos { transform: translateY(-4px) !important; }
-.tec.grudado .tec__sombra { opacity: 0; }
-.tec.grudado .tec__svg { transition: rotate .08s linear; }
-@keyframes tec-balanca-perna { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
-
-.tec__zzz { position: absolute; left: 56px; bottom: 74px; display: none; pointer-events: none; font: 700 14px/1 var(--f-mono); color: var(--nevoa); }
-.tec__zzz i { position: absolute; font-style: normal; opacity: 0; animation: tec-z 2.4s ease-out infinite; }
-.tec__zzz i:nth-child(2) { animation-delay: .8s; font-size: 17px; }
-.tec__zzz i:nth-child(3) { animation-delay: 1.6s; font-size: 20px; }
-@keyframes tec-z { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(18px, -34px); } }
-.tec.dormindo .tec__zzz { display: block; }
-.tec.dormindo .tec__olho { transform: scaleY(.1); }
-.tec.dormindo .tec__corpo { transform: translateY(3px) rotate(4deg); }
-@media (prefers-reduced-motion: reduce) { .tec__zzz i { animation: none; opacity: 1; } }
-
 /* (v3) Animações infinitas param quando a seção sai da tela (script.js põe .fora) */
 .hero.fora .selo__ponto::after, .ferramentas.fora .ferramentas__trilho { animation-play-state: paused; }
-
-/* (fica no fim para valer sobre .no-ar) */
-/* ---------- Tec viajando pela página (v4) ----------
-   Na rolagem ele não corre mais pela tela: usa os elementos como degraus.
-   Voos: foguete, gancho, paraquedas e rapel (classes voo-* vêm do mascote.js). */
-.tec__svg { transform-origin: 50% 92%; transition: rotate .25s ease-out; }
-.tec__boneco { position: relative; transform-origin: 50% 70%; }
-.tec__boneco > .tec__svg { position: relative; }
-
-/* olhando para onde a página vai */
-.tec.olha-baixo .tec__olhos { transform: translateY(5px) !important; }
-.tec.olha-cima .tec__olhos { transform: translateY(-5px) !important; }
-
-/* foguetinho nas costas: dois tubos atrás do corpo, com chama */
-.tec__mochila { position: absolute; left: -12px; top: 4px; width: 96px; height: 96px; display: none; pointer-events: none; }
-.tec__mochila svg { width: 100%; height: 100%; overflow: visible; }
-.tec__chama { transform-origin: 50% 0; transform-box: fill-box; animation: tec-chama .08s linear infinite alternate; }
-.tec__chama--miolo { animation-duration: .06s; }
-@keyframes tec-chama { from { transform: scale(.8, .7); } to { transform: scale(1.1, 1.15); } }
-.tec.voo-foguete .tec__mochila { display: block; animation: tec-liga .2s ease-out; }
-@keyframes tec-liga { from { opacity: 0; translate: 0 6px; } }
-.tec.voo-foguete .tec__braco--e { transform: rotate(20deg); }
-.tec.voo-foguete .tec__braco--d { transform: rotate(-20deg); }
-.tec.voo-foguete .tec__perna { transform: rotate(0) scaleY(.9); }
-.tec.voo-foguete .tec__olhos { transform: translateY(-5px) !important; }
-.tec.voo-foguete .tec__olho { transform: scaleY(.6); }
-.tec-fumaca {
-  position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
-  background: var(--nevoa); pointer-events: none; z-index: 54; animation: tec-fumaca .75s ease-out forwards;
-}
-@keyframes tec-fumaca { from { opacity: .5; scale: .4; } to { opacity: 0; scale: 2.3; translate: 0 26px; } }
-
-/* paraquedas: abre logo depois do pulinho */
-.tec__paraquedas { position: absolute; left: -24px; top: -84px; width: 120px; height: 96px; display: none; pointer-events: none; transform-origin: 50% 100%; }
-.tec__paraquedas svg { width: 100%; height: 100%; overflow: visible; }
-.tec.voo-paraquedas .tec__paraquedas { display: block; animation: tec-abre .4s .2s cubic-bezier(.2, .9, .3, 1.3) backwards; }
-@keyframes tec-abre { from { opacity: 0; scale: .15 .3; } }
-.tec.voo-paraquedas .tec__braco { transform: rotate(-160deg); }
-
-/* corda: no gancho é a seta laranja (o atalho puxa o Tec); no rapel é o caminho pontilhado */
-.tec__corda { position: absolute; left: 36px; top: 0; width: 0; height: 3px; margin-top: -1.5px; display: none; pointer-events: none; transform-origin: 0 50%; border-radius: 2px; }
-.tec.voo-gancho .tec__corda { display: block; background: var(--laranja); }
-.tec.voo-gancho .tec__corda::after {
-  content: ""; position: absolute; right: 1px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px;
-  border-top: 3px solid var(--laranja); border-right: 3px solid var(--laranja); rotate: 45deg;
-}
-.tec.voo-rapel .tec__corda { display: block; height: 2px; background: repeating-linear-gradient(90deg, var(--nevoa) 0 3px, transparent 3px 8px); }
-.tec.voo-gancho .tec__braco, .tec.voo-rapel .tec__braco { transform: rotate(-170deg); }
-.tec.voo-gancho .tec__olhos { transform: translateY(-5px) !important; }
-
-/* pernas balançando no gancho e no paraquedas; empurrando a parede no rapel */
-.tec.voo-gancho .tec__perna--e, .tec.voo-paraquedas .tec__perna--e { animation: tec-balanca-perna .45s ease-in-out infinite alternate; }
-.tec.voo-gancho .tec__perna--d, .tec.voo-paraquedas .tec__perna--d { animation: tec-balanca-perna .45s ease-in-out infinite alternate-reverse; }
-.tec.voo-rapel .tec__perna--e { animation: tec-passo .25s ease-in-out infinite alternate; }
-.tec.voo-rapel .tec__perna--d { animation: tec-passo .25s ease-in-out infinite alternate-reverse; }
-
 
 /* ---------- Fundo 3D (v4.1): teclado infinito atrás da página (fundo3d.js) ---------- */
 .fundo3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: auto; }
