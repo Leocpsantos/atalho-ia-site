@@ -187,7 +187,7 @@
   const PASSOS = [
     { alvo: ".paleta", texto: "Comece por aqui: escreva o que toma o seu tempo e aperte Enter. A mensagem chega direto no nosso WhatsApp." },
     { alvo: ".bento", texto: "Estas são exemplos do que dá para construir: leitura de contratos, painéis e sistemas." },
-    { alvo: ".calc__resultado", texto: "Na calculadora, você ajusta os números e vê quantas horas por mês uma tarefa repetitiva custa." },
+    { alvo: ".segure__texto", texto: "Um dia de trabalho comum. Segure a tecla laranja e veja o que sobra quando a IA assume o repetitivo." },
     { alvo: "#acorde", texto: "O processo tem quatro passos. Você sabe o prazo e o valor antes de começar." },
     { alvo: ".agente", texto: "Escolha o seu setor e veja a IA trabalhando: o que o cliente vê e o que acontece por trás." },
     { alvo: ".enter", texto: "Quando quiser conversar, é só apertar esta tecla. Ou clique no Tec para tirar dúvidas." },
@@ -250,7 +250,7 @@
 
   /* ---------- Comandos: o Tec faz coisas no site (v3) ----------
      O cérebro (tec-cerebro.js) devolve { executar: { tipo, ... } } quando a
-     pessoa pede algo ("me mostra a calculadora", "calcula 2 h com 3 pessoas",
+     pessoa pede algo ("me mostra o projeto", "abre a dúvida sobre preço",
      "abre o mapa de uma clínica"...). Aqui a página rola até lá, mostra o
      resultado e o Tec comenta do canto. */
   const aguardar = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -285,24 +285,13 @@
     destacar(el);
     if (nome) falarRapido("Chegamos: " + nome + ".");
   }
-  function ajustarControle(id, valor) {
-    const el = document.getElementById(id);
-    if (!el || valor == null) return;
-    const min = Number(el.min), max = Number(el.max), passo = Number(el.step) || 1;
-    el.value = String(Math.max(min, Math.min(max, Math.round(valor / passo) * passo)));
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  async function preencherCalculadora(a) {
+  async function segurarTecla() {
     fecharChat();
-    const sec = document.querySelector("#calculadora");
-    if (!sec) { location.href = "./#calculadora"; return; }
-    await rolarAte(sec, 70);
-    if (a.tarefa) { const chip = sec.querySelector('.calc__chip[data-tarefa="' + a.tarefa + '"]'); if (chip) chip.click(); }
-    ajustarControle("calc-min", a.minutos);
-    ajustarControle("calc-pes", a.pessoas);
-    const res = sec.querySelector(".calc__resultado");
-    if (res) { await enquadrar(res); destacar(res, 3400); falarRapido("Olha o resultado aí, em destaque."); }
+    const texto = document.querySelector(".segure__texto");
+    if (!texto || !window.segure) { location.href = "./#segure"; return; }
+    await enquadrar(texto);
+    window.segure.mostrar();
+    falarRapido("O Tec segura a tecla. Olha o que sobra do dia.");
   }
   async function montarMapa(a) {
     fecharChat();
@@ -334,7 +323,7 @@
     if (acao.tipo === "whats") abrirWhats(acao.mensagem || MSG_PADRAO);
     else if (acao.tipo === "tour") iniciarTour();
     else if (acao.tipo === "secao" || acao.tipo === "mostrar") mostrarNoSite(acao.alvo, acao.foco, acao.nome);
-    else if (acao.tipo === "calc") preencherCalculadora(acao);
+    else if (acao.tipo === "segure") segurarTecla();
     else if (acao.tipo === "mapa") montarMapa(acao);
     else if (acao.tipo === "duvida") abrirDuvida(acao);
     else if (acao.tipo === "clicar") { const el = document.querySelector(acao.alvo); if (el) { fecharChat(); el.click(); } }
@@ -383,7 +372,7 @@
   }
 
   // sugestões abaixo da conversa mudam conforme o assunto
-  const SUGESTOES_INICIAIS = ["Me mostra a calculadora", "O que vocês fazem?", "Quanto custa?", "Fazer um tour pelo site", "Falar no WhatsApp"];
+  const SUGESTOES_INICIAIS = ["O que vocês fazem?", "Quanto custa?", "Fazer um tour pelo site", "Falar no WhatsApp"];
   function mostrarSugestoes(lista) {
     atalhos.innerHTML = "";
     (lista && lista.length ? lista : SUGESTOES_INICIAIS).slice(0, 4).forEach((s) => {
@@ -444,7 +433,7 @@
     atualizarCena();
     if (!chatIniciado) {
       chatIniciado = true;
-      adicionarMsg("tec", "Oi! Aqui é o Tec, assistente da Atalho IA. Pergunte do seu jeito sobre serviços, preço, prazo ou o seu setor.\n\nDica: conte quanto tempo uma tarefa leva, como \"2 horas por dia, 3 pessoas\", e o Tec faz a conta do mês.\n\nE dá pra pedir coisas: \"me mostra o projeto\", \"calcula 1 hora por dia com 3 pessoas\", \"abre o mapa de uma loja\" ou \"volta pro topo\".");
+      adicionarMsg("tec", "Oi! Aqui é o Tec, assistente da Atalho IA. Pergunte do seu jeito sobre serviços, preço, prazo ou o seu setor.\n\nDica: conte quanto tempo uma tarefa leva, como \"2 horas por dia, 3 pessoas\", e o Tec faz a conta do mês.\n\nE dá pra pedir coisas: \"me mostra o projeto\", \"segura a tecla\", \"abre o mapa de uma loja\" ou \"volta pro topo\".");
     }
     acenar();
     setTimeout(() => campo.focus({ preventScroll: true }), 50);

@@ -53,12 +53,12 @@
   const NEVOA = "138, 151, 171";
   const TINTA = "15, 27, 45";
 
-  const SELETOR_ACAO = "a, button, [role='tab'], [role='radio'], summary, label[for], .tecla, .enter, input[type='range']";
+  const SELETOR_ACAO = "a, button, [role='tab'], [role='radio'], summary, label[for], .tecla, .enter";
   const SELETOR_TEXTO = "input[type='text'], input:not([type]), textarea, [contenteditable='true']";
 
   function textoDoAlvo(el) {
-    if (el.matches("[data-wa], .enter, .agente__pe .btn, #calc-cta")) return "WhatsApp";
-    if (el.matches("input[type='range']")) return "↔";
+    if (el.matches("[data-wa], .enter, .agente__pe .btn")) return "WhatsApp";
+    if (el.matches(".segure__tecla")) return "segure";
     if (el.matches("summary")) return el.parentElement.open ? "fechar" : "abrir";
     return "";
   }

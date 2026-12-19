@@ -7,7 +7,7 @@
 (() => {
   const PARADAS = [
     ["1", "Demonstrações", "#demos"],
-    ["2", "Calculadora", "#calculadora"],
+    ["2", "Um dia comum", "#segure"],
     ["3", "Como funciona", "#como"],
     ["4", "Setores", "#setores"],
     ["5", "Projeto entregue", "#projeto"],

@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6.1">
+<link rel="stylesheet" href="styles.css?v=6.2">
 
 <script type="application/ld+json">
 {
@@ -103,7 +103,6 @@ document.documentElement.classList.add("js");
     <nav class="nav__links" id="menu" aria-label="Principal">
       <a href="#demos">Demonstrações</a>
       <a href="#como">Como funciona</a>
-      <a href="#calculadora">Calculadora</a>
       <a href="#setores">Setores</a>
       <a href="#projeto">Projeto</a>
       <a href="#duvidas">Dúvidas</a>
@@ -224,41 +223,18 @@ document.documentElement.classList.add("js");
     </div>
   </section>
 
-  <!-- ============ CALCULADORA ============ -->
-  <section class="secao secao--calc" id="calculadora" aria-labelledby="calc-titulo">
-    <div class="wrap calc">
-      <div class="calc__painel">
-        <p class="rotulo"><kbd title="Atalho: 2">2</kbd>Calculadora</p>
-        <h2 id="calc-titulo" tabindex="-1">Quanto custa o caminho longo?</h2>
-        <p class="cab__sub">Escolha uma tarefa repetitiva e ajuste os números. Veja quanto tempo ela ocupa da sua equipe todo mês.</p>
-
-        <div class="calc__tarefas" role="radiogroup" aria-label="Tarefa">
-          <button type="button" class="calc__chip" role="radio" aria-checked="true" data-tarefa="responder clientes">Responder clientes</button>
-          <button type="button" class="calc__chip" role="radio" aria-checked="false" data-tarefa="montar planilhas e relatórios">Planilhas e relatórios</button>
-          <button type="button" class="calc__chip" role="radio" aria-checked="false" data-tarefa="ler e organizar documentos">Documentos</button>
-          <button type="button" class="calc__chip" role="radio" aria-checked="false" data-tarefa="agendar e lembrar clientes">Agenda</button>
-        </div>
-
-        <div class="calc__controle">
-          <label for="calc-min">Minutos por dia, por pessoa</label>
-          <output class="mono" id="calc-min-v" for="calc-min">60 min</output>
-          <input type="range" id="calc-min" min="10" max="240" step="5" value="60">
-        </div>
-        <div class="calc__controle">
-          <label for="calc-pes">Pessoas que fazem isso</label>
-          <output class="mono" id="calc-pes-v" for="calc-pes">2</output>
-          <input type="range" id="calc-pes" min="1" max="20" step="1" value="2">
-        </div>
-      </div>
-
-      <div class="calc__resultado" aria-live="polite">
-        <p class="calc__eti mono">Por mês, em 22 dias úteis</p>
-        <p class="calc__horas"><strong id="calc-horas">44</strong><span>horas</span></p>
-        <div class="calc__mes" id="calc-mes" aria-hidden="true"></div>
-        <p class="calc__frase" id="calc-frase">São 5,5 dias inteiros de trabalho por mês só para responder clientes.</p>
-        <p class="calc__ano mono" id="calc-ano">528 horas por ano</p>
-        <button type="button" class="btn btn--laranja btn--g" id="calc-cta" data-ima>Quero encurtar esse caminho <svg aria-hidden="true"><use href="#seta"/></svg></button>
-        <a class="calc__mapa" href="mapa.html">Ou desenhe a tarefa passo a passo no Mapa do atalho</a>
+  <!-- ============ SEGURE A TECLA (segure.js) ============ -->
+  <section class="secao secao--segure" id="segure" aria-labelledby="segure-titulo">
+    <div class="wrap segure">
+      <header class="segure__cab">
+        <p class="rotulo"><kbd title="Atalho: 2">2</kbd>Um dia comum</p>
+        <h2 id="segure-titulo" tabindex="-1">Segure a tecla e risque o repetitivo.</h2>
+      </header>
+      <p class="segure__texto"><s>Responder a mesma pergunta de ontem,</s> <b>atender bem,</b> <s>copiar o pedido para a planilha,</s> <s>procurar aquele contrato,</s> <s>cobrar quem atrasou,</s> <b>fechar negócio</b> <s>e montar o relatório,</s> <s>remarcar horários</s> <b>e pensar no próximo passo.</b></p>
+      <div class="segure__acao">
+        <button type="button" class="segure__tecla"><span class="segure__topo"><span class="segure__rotulo">Segure</span><svg aria-hidden="true"><use href="#seta"/></svg></span></button>
+        <p class="segure__fim"><a class="btn btn--escuro" href="#contato" data-wa>Quero um dia assim</a> <a class="segure__mapa" href="mapa.html">Mapear a minha rotina</a></p>
+        <p class="sr segure__aviso" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -443,15 +419,16 @@ document.documentElement.classList.add("js");
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.1c-2 0-3.9-.6-5.5-1.6l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6 0-5.8 4.7-10.5 10.6-10.5s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.300-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
 </a>
 
-<script src="intro.js?v=6.1"></script>
-<script src="script.js?v=6.1"></script>
-<script src="cursor.js?v=6.1"></script>
-<script src="tec-cerebro.js?v=6.1"></script>
-<script src="mascote.js?v=6.1"></script>
-<script src="interacoes.js?v=6.1"></script>
-<script src="setores.js?v=6.1"></script>
-<script src="palco.js?v=6.1" onerror="document.getElementById('topo').classList.remove('palco-pronto')"></script>
-<script src="trilho.js?v=6.1"></script>
-<script src="filme.js?v=6.1"></script>
+<script src="intro.js?v=6.2"></script>
+<script src="script.js?v=6.2"></script>
+<script src="cursor.js?v=6.2"></script>
+<script src="tec-cerebro.js?v=6.2"></script>
+<script src="mascote.js?v=6.2"></script>
+<script src="interacoes.js?v=6.2"></script>
+<script src="segure.js?v=6.2"></script>
+<script src="setores.js?v=6.2"></script>
+<script src="palco.js?v=6.2" onerror="document.getElementById('topo').classList.remove('palco-pronto')"></script>
+<script src="trilho.js?v=6.2"></script>
+<script src="filme.js?v=6.2"></script>
 </body>
 </html>

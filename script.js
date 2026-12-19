@@ -254,7 +254,7 @@ if (semMovimento) {
 }
 
 /* ---------- Revelar ao rolar ---------- */
-const revelaveis = $$(".cab, .calc__painel, .servicos li, .acorde__item, .setores li, .projeto__txt, details, .final__in > *");
+const revelaveis = $$(".cab, .servicos li, .acorde__item, .setores li, .projeto__txt, details, .final__in > *");
 // (v3) desligado: a transição de cada bloco entrando na tela pesava na rolagem; o conteúdo já aparece pronto
 const REVELAR_AO_ROLAR = false;
 if (REVELAR_AO_ROLAR && "IntersectionObserver" in window && !semMovimento) {
@@ -519,104 +519,4 @@ if (ponteiroFino && !semMovimento && feixe) {
 
 /* (v3) Os rótulos das seções viraram teclas de atalho; o efeito de "decodificar" saiu. */
 
-/* ---------- Calculadora ---------- */
-(function calculadora() {
-  const min = $("#calc-min");
-  if (!min) return;
-  const pes = $("#calc-pes");
-  const chips = $$(".calc__chip");
-  const elHoras = $("#calc-horas");
-  const elFrase = $("#calc-frase");
-  const elAno = $("#calc-ano");
-  const elMes = $("#calc-mes");
-  const DIAS_UTEIS = 22;
-  let tarefa = chips[0].dataset.tarefa;
-  let horasMostradas = 0;
-
-  elMes.innerHTML = "<i></i>".repeat(DIAS_UTEIS);
-  const quadrados = $$("i", elMes);
-  const num = (n, casas = 0) => n.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
-
-  function preencherTrilho(input) {
-    const p = ((input.value - input.min) / (input.max - input.min)) * 100;
-    input.style.setProperty("--f", p + "%");
-  }
-
-  function animarHoras(alvo) {
-    const inicio = horasMostradas;
-    horasMostradas = alvo;
-    if (semMovimento) { elHoras.textContent = num(alvo); return; }
-    const t0 = performance.now();
-    const passo = (t) => {
-      const p = Math.min(1, (t - t0) / 450);
-      elHoras.textContent = num(Math.round(inicio + (alvo - inicio) * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) requestAnimationFrame(passo);
-    };
-    requestAnimationFrame(passo);
-  }
-
-  function calcular() {
-    const m = Number(min.value);
-    const p = Number(pes.value);
-    $("#calc-min-v").textContent = m + " min";
-    $("#calc-pes-v").textContent = p;
-    preencherTrilho(min);
-    preencherTrilho(pes);
-
-    const horas = (m * p * DIAS_UTEIS) / 60;
-    const dias = horas / 8;
-    animarHoras(Math.round(horas));
-
-    quadrados.forEach((q, i) => {
-      q.classList.toggle("cheio", i < Math.floor(dias));
-      q.classList.toggle("meio", i === Math.floor(dias) && dias % 1 >= 0.5);
-    });
-
-    if (dias < 1) {
-      elFrase.textContent = "São " + num(horas, horas < 10 ? 1 : 0) + " horas por mês só para " + tarefa + ".";
-    } else if (dias > DIAS_UTEIS) {
-      elFrase.textContent = "É mais do que o mês inteiro de trabalho de uma pessoa, só para " + tarefa + ".";
-    } else {
-      const d = num(dias, dias % 1 ? 1 : 0);
-      elFrase.textContent = "São " + d + (dias >= 2 ? " dias inteiros" : " dia inteiro") + " de trabalho por mês só para " + tarefa + ".";
-    }
-    elAno.textContent = num(Math.round(horas * 12)) + " horas por ano";
-  }
-
-  min.addEventListener("input", calcular);
-  pes.addEventListener("input", calcular);
-
-  function escolher(chip) {
-    chips.forEach((c) => {
-      const ativo = c === chip;
-      c.setAttribute("aria-checked", String(ativo));
-      c.tabIndex = ativo ? 0 : -1;
-    });
-    tarefa = chip.dataset.tarefa;
-    calcular();
-  }
-  chips.forEach((c, i) => {
-    c.tabIndex = i === 0 ? 0 : -1;
-    c.addEventListener("click", () => escolher(c));
-    c.addEventListener("keydown", (e) => {
-      let n = null;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % chips.length;
-      if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i - 1 + chips.length) % chips.length;
-      if (n !== null) { e.preventDefault(); chips[n].focus(); escolher(chips[n]); }
-    });
-  });
-
-  $("#calc-cta").addEventListener("click", () => {
-    const horas = Math.round((Number(min.value) * Number(pes.value) * DIAS_UTEIS) / 60);
-    const n = Number(pes.value);
-    abrirWhats(
-      "Olá! Vim pelo site da Atalho IA e usei a calculadora. Hoje gastamos cerca de " + horas +
-      " horas por mês para " + tarefa + " (" + min.value + " min por dia, " + n + (n > 1 ? " pessoas" : " pessoa") +
-      "). Quero encurtar esse caminho."
-    );
-  });
-
-  calcular();
-})();
-
-COMANDOS.splice(1, 0, { rotulo: "Calculadora de tempo", acao: () => irPara("#calculadora"), dica: "" }, { rotulo: "Mapa do atalho", acao: () => { location.href = "mapa.html"; }, dica: "" });
+COMANDOS.splice(1, 0, { rotulo: "Segure a tecla", acao: () => irPara("#segure"), dica: "" }, { rotulo: "Mapa do atalho", acao: () => { location.href = "mapa.html"; }, dica: "" });

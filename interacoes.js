@@ -45,7 +45,7 @@
   };
   const ATALHOS = [
     { tecla: "1", nome: "Demonstrações", acao: irPara("#demos") },
-    { tecla: "2", nome: "Calculadora", acao: irPara("#calculadora") },
+    { tecla: "2", nome: "Segure a tecla", acao: irPara("#segure") },
     { tecla: "M", nome: "Mapa do atalho", acao: () => { location.href = "mapa.html"; } },
     { tecla: "3", nome: "Como funciona", acao: irPara("#como") },
     { tecla: "4", nome: "Setores", acao: irPara("#setores") },

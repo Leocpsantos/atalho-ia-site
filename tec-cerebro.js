@@ -49,7 +49,7 @@
       id: "automacao",
       termos: ["automacao", "automatizar", "automatico", "automatica", "robo", "bot", "fluxo", "repetitivo", "repetitiva", "tarefa repetitiva", "economizar tempo", "ganhar tempo", "exemplos de automacao", "ia faz"],
       resposta: "Automação é colocar a IA para fazer o trabalho repetitivo: responder clientes, ler e resumir documentos, montar relatórios e mandar lembretes. Você continua no controle e decide o que passa pela sua equipe.",
-      sugestoes: ["Atendimento no WhatsApp", "Resumo de documentos", "Calculadora de tempo"],
+      sugestoes: ["Atendimento no WhatsApp", "Resumo de documentos", "Quantas horas a gente gasta?"],
     },
     {
       id: "whatsapp_bot",
@@ -68,7 +68,7 @@
       id: "paineis",
       termos: ["planilha", "planilhas", "excel", "relatorio", "relatorios", "power bi", "powerbi", "dashboard", "painel", "paineis", "indicadores", "kpi", "grafico", "graficos", "dados da empresa", "fechamento do mes", "bi"],
       resposta: "Os dados que você já tem (planilhas, sistemas) viram painéis claros e relatórios que se atualizam sozinhos, no Power BI ou na web.",
-      sugestoes: ["Integra com o que já uso?", "Quanto custa?", "Calculadora de tempo"],
+      sugestoes: ["Integra com o que já uso?", "Quanto custa?", "Quantas horas a gente gasta?"],
     },
     {
       id: "sistemas",
@@ -175,7 +175,7 @@
       id: "empregos",
       termos: ["substituir", "substitui", "demitir", "demissao", "funcionarios", "funcionario", "emprego", "empregos", "tirar o trabalho", "perder o emprego", "equipe vai perder"],
       resposta: "A ideia não é substituir pessoas. É tirar o trabalho repetitivo das mãos da equipe, para ela ter tempo para o que exige atenção humana: atender bem, decidir e vender.",
-      sugestoes: ["Exemplos de automação", "Calculadora de tempo"],
+      sugestoes: ["Exemplos de automação", "Quantas horas a gente gasta?"],
     },
     {
       id: "garantia",
@@ -207,17 +207,17 @@
       resposta: "No Instagram, a Atalho IA está como @atalho._ia, com dicas de atalhos com IA para empresas.",
     },
     {
-      id: "calculadora",
-      termos: ["calculadora", "calcular", "quantas horas", "economia", "economizar", "quanto tempo perco", "calculadora de tempo"],
-      resposta: "A calculadora mostra quantas horas por mês uma tarefa repetitiva custa para a sua equipe. Também dá para me contar aqui, por exemplo: \"2 horas por dia, 3 pessoas\".",
-      acoes: [{ tipo: "secao", rotulo: "Ir para a calculadora", alvo: "#calculadora" }],
+      id: "horas",
+      termos: ["calculadora", "me mostra a calculadora", "calcular", "quantas horas", "horas gasta", "economia", "economizar", "quanto tempo perco", "conta de horas"],
+      resposta: "O Tec faz essa conta aqui mesmo, no chat. Escreva quanto tempo a tarefa leva e quantas pessoas fazem, por exemplo: \"2 horas por dia, 3 pessoas\".",
+      sugestoes: ["2 horas por dia, 3 pessoas", "45 minutos por dia"],
     },
     {
       id: "mapa",
       termos: ["mapa", "mapa do atalho", "como funciona o mapa", "o mapa", "desenhar", "fluxo da tarefa", "passo a passo da minha tarefa", "processo da minha empresa", "mapear", "meu processo", "baixar imagem"],
       resposta: "No mapa do atalho, você lista os passos de uma tarefa da sua empresa. O site desenha o caminho longo e mostra quais passos a IA pode assumir. Dá para baixar a imagem ou mandar o mapa no WhatsApp.",
       acoes: [{ tipo: "secao", rotulo: "Abrir o mapa", alvo: "#mapa" }],
-      sugestoes: ["Calculadora de tempo", "Como funciona?"],
+      sugestoes: ["Quantas horas a gente gasta?", "Como funciona?"],
     },
     {
       id: "tour", conversa: true,
@@ -356,12 +356,11 @@
 
   /* ---------- Comandos: o Tec faz coisas no site (v3) ----------
      Só vira comando quando a frase tem um pedido ("me mostra", "leva até",
-     "abre", "calcula", "volta pro topo"...). Perguntas normais continuam
+     "abre", "volta pro topo"...). Perguntas normais continuam
      indo para a base de conhecimento. O mascote.js executa o resultado. */
   const PEDIDO = /\b(me mostr\w*|mostr\w*|me lev\w*|lev\w*|vai (para|pra|pro|ate|no|na)|va (para|pra|pro|ate)|ir (para|pra|pro|ate|no|na)|quero ver|deixa eu ver|abr\w*|rol\w*|desc\w*|sob\w*|sub\w*|volt\w*|naveg\w*|cade|onde fica|onde esta|me ensina|exib\w*|apresent\w*)\b/;
   const ALVOS = [
     { id: "mapa", nome: "o mapa do atalho", re: /\bmapa\b/, alvo: "#mapa", foco: ".mapa__quadro" },
-    { id: "calculadora", nome: "a calculadora", re: /\b(calculadora|calcul\w*|conta de horas)\b/, alvo: "#calculadora", foco: ".calc__resultado" },
     { id: "topo", nome: "o topo", re: /\b(topo|inicio|comeco|home|la em cima|pagina inicial)\b/, alvo: "#topo" },
     { id: "como", nome: "como funciona", re: /\b(como funciona|processo|passos|etapas|teclas)\b/, alvo: "#como", foco: "#acorde .tecla" },
     { id: "demos", nome: "as demonstrações", re: /\b(demonstra\w*|demos?|exemplos?)\b/, alvo: "#demos", foco: ".bento .cartao" },
@@ -386,12 +385,6 @@
     ["tecnologia", "Preciso entender de tecnologia ou de IA?", /\b(tecnologia|entender|leigo)\b/],
     ["depois", "E depois da entrega?", /\b(depois|entrega|suporte|manutencao)\b/],
   ];
-  const TAREFAS_CALC = [
-    ["responder clientes", /\b(client\w*|atend\w*|whats\w*|responder|mensagens?)\b/],
-    ["montar planilhas e relatórios", /\b(planilha\w*|relatorio\w*|excel|dados)\b/],
-    ["ler e organizar documentos", /\b(document\w*|contrato\w*|pdf|papel\w*)\b/],
-    ["agendar e lembrar clientes", /\b(agenda\w*|lembr\w*|consulta\w*|horario\w*)\b/],
-  ];
   const sorteio = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
   function comando(texto) {
@@ -399,30 +392,17 @@
     const pediu = PEDIDO.test(n);
 
     // brincadeiras com o próprio Tec
-    if (/\b(pula|pule|salta|salte|danca|dance)\b/.test(n)) return { id: "comando", texto: sorteio(["O Tec se aposentou dos pulos e agora fica no canto. Serve um aceno?", "Pular dá trabalho demais. Fica um aceno, que é o atalho."]), acoes: [], sugestoes: ["Me mostra a calculadora", "Me mostra o projeto"], executar: { tipo: "tec", acao: "acenar" } };
-    if (/\b(gruda|grude|segue|siga|pega|pegue)\b.*\b(cursor|mouse|ponteiro|setinha)\b/.test(n)) return { id: "comando", texto: "O Tec não sai do canto. De lá, os olhos acompanham o mouse, quando tem um por perto.", acoes: [], sugestoes: ["Me mostra a calculadora", "Me mostra o projeto"] };
+    if (/\b(pula|pule|salta|salte|danca|dance)\b/.test(n)) return { id: "comando", texto: sorteio(["O Tec se aposentou dos pulos e agora fica no canto. Serve um aceno?", "Pular dá trabalho demais. Fica um aceno, que é o atalho."]), acoes: [], sugestoes: ["Segura a tecla", "Me mostra o projeto"], executar: { tipo: "tec", acao: "acenar" } };
+    if (/\b(gruda|grude|segue|siga|pega|pegue)\b.*\b(cursor|mouse|ponteiro|setinha)\b/.test(n)) return { id: "comando", texto: "O Tec não sai do canto. De lá, os olhos acompanham o mouse, quando tem um por perto.", acoes: [], sugestoes: ["Segura a tecla", "Me mostra o projeto"] };
     if (/\b(some|suma|sai daqui|esconde|esconda|vai embora|xo)\b/.test(n)) return { id: "comando", texto: "Tá bom, o Tec se abaixa no canto. Para chamar de volta, é só clicar nele.", acoes: [], sugestoes: [], executar: { tipo: "tec", acao: "abaixar" } };
 
-    // calculadora com números: "calcula 2 horas por dia com 3 pessoas"
-    const tempo = extrairTempo(texto);
-    if (tempo && /\b(calcul\w*|simul\w*|coloca\w*|coloque|preench\w*|joga|jogue|poe|ponha)\b/.test(n)) {
-      const porDia = tempo.periodo === "dia" ? tempo.minutos : tempo.periodo === "semana" ? tempo.minutos / 5 : tempo.minutos / DIAS_UTEIS;
-      const tarefa = (TAREFAS_CALC.find(([, re]) => re.test(n)) || [null])[0];
-      const min = Math.round(porDia);
-      return {
-        id: "comando",
-        texto: "Pronto: " + fmt(min) + " min por dia, " + tempo.pessoas + (tempo.pessoas > 1 ? " pessoas" : " pessoa") + ". Olha só o tamanho do caminho longo.",
-        acoes: [{ tipo: "whats", rotulo: "Encurtar esse caminho", mensagem: "Olá! Vim pelo site da Atalho IA. Na calculadora deu cerca de " + fmt(tempo.horas) + " horas por mês numa tarefa repetitiva. Quero ver como encurtar." }],
-        sugestoes: ["Quanto custa?", "Me mostra o mapa de uma clínica"],
-        executar: { tipo: "calc", minutos: min, pessoas: tempo.pessoas, tarefa },
-      };
-    }
+    if (/\b(segur(a|e|ar)|aperta|aperte)\b.*\btecla\b|\briscar?\b.*\brepetitivo\b/.test(n)) return { id: "comando", texto: "Deixa com o Tec. Ele aperta, a linha laranja risca.", acoes: [], sugestoes: ["Me mostra o projeto", "Quanto custa?"], executar: { tipo: "segure" } };
     if (!pediu) return null;
 
     // mapa com exemplo: "mostra o mapa de uma clínica"
     if (/\bmapa\b/.test(n)) {
       const ex = EXEMPLOS_MAPA.find(([, , re]) => re.test(n));
-      if (ex) return { id: "comando", texto: "Mapa de " + ex[1] + " montado, com o atalho desenhado. Dá até pra baixar a imagem.", acoes: [], sugestoes: ["Me mostra a calculadora", "Quanto custa?"], executar: { tipo: "mapa", exemplo: ex[0] } };
+      if (ex) return { id: "comando", texto: "Mapa de " + ex[1] + " montado, com o atalho desenhado. Dá até pra baixar a imagem.", acoes: [], sugestoes: ["Segura a tecla", "Quanto custa?"], executar: { tipo: "mapa", exemplo: ex[0] } };
     }
     // dúvida específica: "abre a dúvida sobre preço"
     if (/\b(duvida|pergunta|faq)\b/.test(n)) {
@@ -438,7 +418,7 @@
     const textos = a.id === "topo"
       ? ["Subindo tudo de uma vez. Isso sim é atalho.", "Topo, chegando! Segura aí."]
       : ["Bora! Mostrando " + a.nome + ".", "Atalho ativado: indo para " + a.nome + ".", "O Tec fica no canto, a página vai até lá: " + a.nome + "."];
-    return { id: "comando", texto: sorteio(textos), acoes: [], sugestoes: ["Me mostra a calculadora", "Volta pro topo"].filter((s) => normalizar(s) !== n), executar: { tipo: "mostrar", alvo: a.alvo, foco: a.foco || null, nome: a.nome } };
+    return { id: "comando", texto: sorteio(textos), acoes: [], sugestoes: ["Segura a tecla", "Volta pro topo"].filter((s) => normalizar(s) !== n), executar: { tipo: "mostrar", alvo: a.alvo, foco: a.foco || null, nome: a.nome } };
   }
 
   /* ---------- Contexto da conversa ---------- */
@@ -472,7 +452,7 @@
       if (it) return { texto: it.detalhe || it.resposta + " Se quiser, a equipe explica com exemplos do seu caso no WhatsApp.", acoes: it.detalhe ? it.acoes || [] : [{ tipo: "whats", rotulo: "Conversar no WhatsApp" }], sugestoes: it.sugestoes || [] };
     }
 
-    // pedidos para o Tec fazer algo no site ("me mostra a calculadora")
+    // pedidos para o Tec fazer algo no site ("me mostra o projeto")
     const cmd = comando(texto);
     if (cmd) { ctx.ultimo = null; ctx.ultimasAcoes = cmd.acoes.length ? cmd.acoes : null; return cmd; }
 
@@ -485,12 +465,10 @@
         texto: "Fazendo a conta: isso dá cerca de " + fmt(tempo.horas) + " horas por mês" + desc + ", ou " + fmt(dias, dias < 10 ? 1 : 0) + " dias inteiros de trabalho, todo mês, nessa tarefa. É exatamente o tipo de caminho longo que dá para encurtar.",
         acoes: [
           { tipo: "whats", rotulo: "Encurtar esse caminho", mensagem: "Olá! Vim pelo site da Atalho IA. Hoje gastamos cerca de " + fmt(tempo.horas) + " horas por mês em uma tarefa repetitiva: \"" + texto.trim() + "\". Quero ver como encurtar." },
-          // (v3) o botão já preenche a calculadora com os números da frase
-          { tipo: "calc", rotulo: "Ver na calculadora", minutos: Math.round(tempo.periodo === "dia" ? tempo.minutos : tempo.periodo === "semana" ? tempo.minutos / 5 : tempo.minutos / DIAS_UTEIS), pessoas: tempo.pessoas },
         ],
         sugestoes: ["Quanto custa?", "Como funciona?"],
       };
-      ctx.ultimo = "calculadora";
+      ctx.ultimo = "horas";
       ctx.ultimasAcoes = r.acoes;
       return r;
     }

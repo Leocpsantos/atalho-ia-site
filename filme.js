@@ -74,7 +74,7 @@
     function meio(sel, T) { var r = cx(sel); if (r) p.push([r.t + r.h / 2 - vh / 2, T]); }
     function par(sel, A, B) { var r = cx(sel); if (!r) return; if (r.h > vh * 1.05) p.push([r.t - vh * .12, A], [r.b - vh * .92, B]); else p.push([r.t + r.h / 2 - vh / 2, (A + B) / 2]); }
     par("#demos", 1.95, 3.15);
-    par("#calculadora", 3.85, 4.15);
+    par("#segure", 3.85, 4.15);
     var pal = cx(".como__palco");
     if (pal && pal.h) p.push([pal.t + pal.h / 2 - vh * .8, 6], [pal.t + pal.h / 2 - vh * .45, 7]);
     var s = cx("#setores");
