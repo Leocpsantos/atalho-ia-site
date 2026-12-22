@@ -369,7 +369,6 @@
     { id: "projeto", nome: "o projeto entregue", re: /\b(projeto|projetos|portfolio|case|trabalhos?|escritorio de advocacia|advogados)\b/, alvo: "#projeto", foco: ".projeto__desk" },
     { id: "duvidas", nome: "as dúvidas", re: /\b(duvidas?|perguntas?|faq)\b/, alvo: "#duvidas", foco: ".duvidas__lista details" },
     { id: "contato", nome: "o contato", re: /\b(contato|enter|final|fim da pagina|rodape|la embaixo)\b/, alvo: "#contato", foco: ".enter" },
-    { id: "ferramentas", nome: "as ferramentas", re: /\b(ferramentas|integracoes)\b/, alvo: "#topo" },
   ];
   const EXEMPLOS_MAPA = [
     ["clinica", "clínica", /\b(clinica|consultorio|saude|medic\w*|dentista)\b/],
@@ -381,7 +380,6 @@
     ["custa", "Quanto custa?", /\b(custa|preco|valor|caro)\b/],
     ["tempo", "Quanto tempo leva?", /\b(tempo|prazo|demora)\b/],
     ["dados", "E os dados da minha empresa?", /\b(dados|lgpd|seguranca|seguro)\b/],
-    ["Brasil", "Vocês atendem em todo o Brasil?", /\b(brasil|cidade|atendem|presencial|online)\b/],
     ["tecnologia", "Preciso entender de tecnologia ou de IA?", /\b(tecnologia|entender|leigo)\b/],
     ["depois", "E depois da entrega?", /\b(depois|entrega|suporte|manutencao)\b/],
   ];

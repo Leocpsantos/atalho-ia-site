@@ -325,7 +325,9 @@
     animando = true;
     svg.classList.remove("com-atalho");
     estado.nos.forEach((n) => n.g.classList.remove("acesa"));
+    const curto = estado.curto;
     if (!calmo) await animarPonto(estado.longo, 2600);
+    if (estado.curto !== curto) { animando = false; return; } // a lista mudou no meio da animação
     svg.classList.add("com-atalho");
     const L = estado.curto.getTotalLength();
     if (!calmo) {

@@ -10,6 +10,9 @@
    Papel tem canto reto; controle (botão, campo) tem 8 px.
    Regra da marca: texto laranja só sobre Tinta.
    ========================================================== */
+/* fontes reserva com a largura das oficiais: o texto não muda de linha quando elas chegam */
+@font-face { font-family: "Space Grotesk reserva"; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 106.6%; }
+@font-face { font-family: "Inter reserva"; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 106%; }
 :root {
   --fundo: #0F1B2D;
   --tinta: #0F1B2D;
@@ -29,8 +32,8 @@
   --ok: #5FD39A;
   --erro: #FF6B6B;
 
-  --f-display: "Space Grotesk", "Inter", system-ui, sans-serif;
-  --f-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: "Space Grotesk", "Space Grotesk reserva", "Inter", system-ui, sans-serif;
+  --f-texto: "Inter", "Inter reserva", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: var(--f-texto);
 
   --wrap: 1240px;
@@ -127,6 +130,7 @@ kbd { font: 500 12.5px/1 var(--f-texto); display: inline-flex; align-items: cent
 .mesa__fundo { position: absolute; inset: 0; }
 .mesa__tela { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity .5s; }
 .mesa.pronta .mesa__tela { opacity: 1; }
+.mesa.sem-webgl .mesa__tela { visibility: hidden; }
 .mesa.sem-webgl .hero { background: #14233B url("assets/mesa/mesa-parada.webp") 100% 0 / cover no-repeat; }
 @media (max-width: 899px) { .mesa.sem-webgl .hero { background: #14233B url("assets/mesa/mesa-parada-alto.webp") 50% 100% / 100% auto no-repeat; } }
 .hero, .plano { position: relative; }
@@ -208,7 +212,13 @@ kbd { font: 500 12.5px/1 var(--f-texto); display: inline-flex; align-items: cent
 .projeto__txt p { color: var(--texto-2); }
 .projeto__txt p b { display: block; font-weight: 600; color: var(--texto); }
 @media (max-width: 860px) { .projeto__txt { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .projeto__desk { height: 230px; object-fit: cover; object-position: 26% 0; } }
+/* no celular, o título do site aparece inteiro e o aparelho fica abaixo dele */
+@media (max-width: 600px) {
+  .projeto__desk { height: auto; aspect-ratio: 1.42; object-fit: cover; object-position: 0 0; }
+  .projeto__cel { width: 96px; min-width: 0; bottom: -104px; border-width: 4px; border-radius: 15px; }
+  .projeto__txt { margin-top: 40px; }
+  .projeto__txt h2 { padding-right: 116px; font-size: clamp(25px, 7.4vw, 30px); }
+}
 
 /* ---------- Setores (setores.js) ---------- */
 .secao--setores { padding-top: 0; }
@@ -297,6 +307,14 @@ kbd { font: 500 12.5px/1 var(--f-texto); display: inline-flex; align-items: cent
   .caso__cena { grid-row: 1 / 3; height: 320px; }
   .caso h3 { margin: 0; align-self: end; }
 }
+/* cartões estreitos: a linha inteira cabe sem quebrar */
+@media (max-width: 389px), (min-width: 861px) and (max-width: 1180px) {
+  .caso .resumo, .caso .avisos { left: 5%; right: 5%; padding-left: 12px; padding-right: 12px; }
+  .caso .resumo dt, .caso .resumo dd, .caso .avisos b { font-size: 13px; white-space: nowrap; }
+  .caso .resumo div, .caso .avisos li { gap: 6px; }
+  .caso .st { font-size: 12px; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+}
+@media (max-width: 359px) { .plano__topo { font-size: 12.5px; gap: 8px; white-space: nowrap; } }
 /* no celular os exemplos passam de lado: a página fica mais curta */
 @media (max-width: 599px) {
   .bento { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 16px; margin: 0 calc(-1 * clamp(20px, 4vw, 56px)); padding: 0 clamp(20px, 4vw, 56px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 20px; scrollbar-width: none; }
@@ -314,6 +332,7 @@ kbd { font: 500 12.5px/1 var(--f-texto); display: inline-flex; align-items: cent
 .segure__acao { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: clamp(30px, 4vw, 48px); }
 .segure__tecla { position: relative; overflow: hidden; min-width: 236px; min-height: 60px; padding: 0 28px; border: 1px solid rgba(244, 241, 234, .5); border-radius: var(--r); background: transparent; color: var(--texto); font: 600 17px/1 var(--f-texto); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: border-color .2s; }
 .segure__tecla:hover { border-color: var(--areia); }
+.segure__tecla.apertada { border-color: var(--laranja); scale: .985; }
 .segure__tecla::before { content: ""; position: absolute; inset: 0; background: var(--laranja); transform-origin: 0 50%; transform: scaleX(var(--seg, 0)); }
 .segure__rotulo { position: relative; }
 .feito .segure__tecla { color: var(--tinta); border-color: var(--laranja); }
@@ -501,11 +520,13 @@ details p { overflow: hidden; padding: 0 48px 26px 0; color: var(--texto-2); }
 .tec-chat__cab small { display: block; font-size: 12px; color: var(--ok); }
 .tec-chat__fechar { margin-left: auto; width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--linha-2); background: var(--tinta-3); color: var(--texto); font-size: 20px; line-height: 1; cursor: pointer; }
 .tec-chat__msgs { flex: 1; min-height: 140px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
-.tec-msg { max-width: 86%; padding: 10px 13px; border-radius: 6px; font-size: 14.5px; line-height: 1.45; animation: msg .3s cubic-bezier(.2,.8,.2,1); }
+.tec-msg { max-width: 86%; padding: 10px 13px; border-radius: 6px; font-size: 14.5px; line-height: 1.45; animation: msg .25s ease-out; }
+@keyframes msg { from { opacity: 0; translate: 0 6px; } }
 .tec-msg--tec { align-self: flex-start; background: var(--tinta-3); border-bottom-left-radius: 4px; }
 .tec-msg--voce { align-self: flex-end; background: var(--laranja); color: var(--tinta); border-bottom-right-radius: 4px; }
 .tec-msg--digitando { display: inline-flex; gap: 4px; padding: 13px 14px; }
 .tec-msg--digitando i { width: 6px; height: 6px; border-radius: 50%; background: var(--nevoa); animation: pula 1s infinite; }
+@keyframes pula { 30% { transform: translateY(-4px); } 60% { transform: none; } }
 .tec-msg--digitando i:nth-child(2) { animation-delay: .15s; }
 .tec-msg--digitando i:nth-child(3) { animation-delay: .3s; }
 .tec-chat__atalhos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
@@ -533,7 +554,7 @@ details p { overflow: hidden; padding: 0 48px 26px 0; color: var(--texto-2); }
 .mapa__eti { font-size: 12px; color: var(--nevoa); margin-bottom: 12px; }
 .mapa__exemplos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .mapa__passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.mapa__passo { display: grid; grid-template-columns: 30px minmax(0, 1fr) 96px 44px; gap: 8px; align-items: center; animation: entra .3s ease forwards; }
+.mapa__passo { display: grid; grid-template-columns: 30px minmax(0, 1fr) 96px 44px; gap: 8px; align-items: center; }
 .mapa__n { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; font-size: 13px; background: var(--tinta-3); color: var(--texto-2); }
 .mapa__passo input, .mapa__passo select {
   font: 400 16px/1.3 var(--f-texto); min-height: 44px; color: var(--texto); background: var(--tinta); border: 1px solid var(--linha-2); border-radius: 6px; padding: 10px 12px; width: 100%; min-width: 0;

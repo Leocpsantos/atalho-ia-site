@@ -326,7 +326,7 @@
     else if (acao.tipo === "segure") segurarTecla();
     else if (acao.tipo === "mapa") montarMapa(acao);
     else if (acao.tipo === "duvida") abrirDuvida(acao);
-    else if (acao.tipo === "clicar") { const el = document.querySelector(acao.alvo); if (el) { fecharChat(); el.click(); } }
+    else if (acao.tipo === "clicar") { const el = document.querySelector(acao.alvo); if (el) { fecharChat(); el.click(); } else location.href = "./"; } // no mapa não há busca: volta ao site
     else if (acao.tipo === "tec") fazerTec(acao.acao);
   }
 

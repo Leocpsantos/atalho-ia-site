@@ -1,4 +1,4 @@
-# Site da Atalho IA (versão 7 em teste, ramo `premium`)
+# Site da Atalho IA (versão 7)
 
 "A mesa de trabalho": HTML, CSS e JS puros, sem build e sem bibliotecas.
 
@@ -15,4 +15,6 @@
 
 Cores com função: laranja é o atalho, azul-caneta (`#2446B8`) é o que uma pessoa escreve ou decide, o resto é Tinta, Areia e papel.
 
-**Antes de levar para a oficial:** tire o `noindex` de `index.html` e `mapa.html` e recoloque no `<head>` o desvio de www e `.pages.dev` para `atalho.ia.br` (está no ramo `main`).
+**Desempenho:** a mesa calcula as sombras com metade da resolução e baixa a nitidez em movimento quando a placa de vídeo não acompanha. Sem placa de vídeo, entra a foto `assets/mesa/mesa-parada*.webp`.
+
+**Testar sem publicar na oficial:** `npx wrangler pages deploy . --project-name atalho-ia --branch teste` (sai em `teste.atalho-ia-8l4.pages.dev`).

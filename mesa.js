@@ -4,6 +4,11 @@
    rola, eles se recolhem para baixo da folha do plano (#plano-folha).
    - WebGL2 puro, sem biblioteca. As sombras são calculadas (retângulo
      desfocado), por isso ficam suaves como numa foto.
+   - Duas passadas: as sombras, que são o caro, vão para um mapa de luz com
+     metade da resolução; a cor sai na resolução cheia. Custa 1/4 do total.
+   - Em movimento, se a placa de vídeo não acompanha, a resolução cai e
+     volta à nítida ao parar. Sem placa de vídeo, ou se nem assim ela
+     acompanhar, entra a foto reserva.
    - Só desenha quando algo muda: parada, a mesa não gasta nada.
    - Cada papel é um problema: clicar nele preenche o plano (plano.js).
    - Com "reduzir movimento", os papéis ficam parados. Sem WebGL, entra a
@@ -16,8 +21,10 @@
   const folha = document.querySelector("#plano-folha");
   if (!mesa || !tela || !folha) return;
   const calmo = !/[?&]movimento\b/.test(location.search) && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const gl = tela.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "low-power" });
-  if (!gl) return mesa.classList.add("sem-webgl");
+  const gl = tela.getContext("webgl2", { alpha: false, antialias: false, failIfMajorPerformanceCaveat: true });
+  const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+  const porSoftware = gl && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+  if (!gl || porSoftware) return mesa.classList.add("sem-webgl");
 
   /* Papéis, de baixo para cima. w e h: tamanho em "alturas de A4".
      largo: [x, y, giro em graus] em fração da tela, no computador.
@@ -70,23 +77,18 @@
     float y = P.y * uTilt.x + P.z * uTilt.y, z = -P.y * uTilt.y + P.z * uTilt.x, w = uCam.z - z;
     gl_Position = vec4(P.x * uCam.z / uCam.x, y * uCam.z / uCam.y, 0., w);
   }`;
-  const FS = COMUM + `
+  const FS_COMUM = COMUM + `
   in vec3 P; in vec3 Nn; in vec2 uv;
-  uniform sampler2D uT; uniform vec2 uDoc; uniform vec4 uJanela; uniform float uTom;
+  uniform sampler2D uT;
   out vec4 cor;
   const vec2 LUZ = vec2(-.62, .74); // quanto o raio anda em x,y para cada px de altura
+`;
+  // 1ª passada: quanto de sol (r) e de luz do ambiente (g) chega em cada ponto, e de que papel ele é (b)
+  const FS_LUZ = FS_COMUM + `
   vec4 erf4(vec4 x) { vec4 s = sign(x), a = abs(x); x = 1. + (.278393 + (.230389 + .078108 * (a * a)) * a) * a; x *= x; return s - s / (x * x); }
   float ret(vec2 p, vec2 hs, float sg) { vec4 e = erf4(vec4(hs.x - p.x, hs.x + p.x, hs.y - p.y, hs.y + p.y) * .7071 / sg); return .25 * (e.x + e.y) * (e.z + e.w); }
-  float hash(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-  float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
-  // luz de janela: duas colunas por três linhas de vidro, inclinadas e com borda macia
-  float janela(vec2 p) {
-    p = (p - uJanela.xy) / uJanela.z; p = mat2(.88, -.47, .30, .95) * p;
-    vec2 v = abs(fract(p * vec2(1., 1.) + .5) - .5);
-    float m = .085, vidro = smoothstep(.5, .5 - m, v.x) * smoothstep(.5, .5 - m, v.y);
-    return vidro * smoothstep(1.62, 1.40, abs(p.x + .5) + .6) * smoothstep(1.66, 1.40, abs(p.y));
-  }
   void main() {
+    if (uI >= 0 && texture(uT, uv).a < .5) discard;
     float base = uI < 0 ? 0. : uA[uI].z, sol = 1., amb = 1.;
     for (int j = 0; j < N; j++) {
       vec4 a = uA[j]; if (a.z <= base || j == uI) continue;
@@ -97,6 +99,35 @@
       sol *= 1. - .94 * ret(q, b.xy, .9 + dz * .20);
       amb *= 1. - .55 * exp(-dz / 90.) * ret(R * (P.xy - a.xy), b.xy, 3. + dz * .9);
     }
+    cor = vec4(sqrt(vec2(sol, amb)), float(uI + 2) / 255., 1.);
+  }`;
+  // 2ª passada: papel, janela e a luz da 1ª
+  const FS = FS_COMUM + `
+  uniform sampler2D uLuz; uniform vec2 uDoc, uEsc; uniform vec4 uJanela; uniform float uTom;
+  // amplia o mapa de luz só com pontos do mesmo papel, para a sombra não vazar na borda
+  vec2 luz() {
+    vec2 p = gl_FragCoord.xy * uEsc - .5, i = floor(p), f = p - i, s = vec2(0.), t = vec2(0.); float w = 0., v = 0.;
+    ivec2 m = textureSize(uLuz, 0) - 1;
+    for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) {
+      vec3 l = texelFetch(uLuz, clamp(ivec2(i) + ivec2(x, y), ivec2(0), m), 0).rgb;
+      float k = (x == 0 ? 1. - f.x : f.x) * (y == 0 ? 1. - f.y : f.y) + .002;
+      t += l.rg * k; v += k;
+      if (abs(l.b * 255. - float(uI + 2)) < .5) { s += l.rg * k; w += k; }
+    }
+    s = w > 0. ? s / w : t / v;
+    return s * s;
+  }
+  float hash(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+  float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+  // luz de janela: duas colunas por três linhas de vidro, inclinadas e com borda macia
+  float janela(vec2 p) {
+    p = (p - uJanela.xy) / uJanela.z; p = mat2(.88, -.47, .30, .95) * p;
+    vec2 v = abs(fract(p * vec2(1., 1.) + .5) - .5);
+    float m = .085, vidro = smoothstep(.5, .5 - m, v.x) * smoothstep(.5, .5 - m, v.y);
+    return vidro * smoothstep(1.62, 1.40, abs(p.x + .5) + .6) * smoothstep(1.66, 1.40, abs(p.y));
+  }
+  void main() {
+    vec2 sa = luz(); float sol = sa.x, amb = sa.y;
     float raio = janela(P.xy + LUZ * P.z);
     vec3 L = normalize(vec3(LUZ, 1.)); float d = max(dot(normalize(Nn), L), 0.) / L.z;
     vec3 alb; float al = 1.;
@@ -104,30 +135,29 @@
       vec2 g = P.xy + uDoc; float r = ruido(g * .9) * .5 + ruido(g * vec2(.05, .011)) * .5;
       alb = vec3(.0125, .0275, .066) * (.80 + .42 * r);
       raio *= .8;
-    } else { vec4 t = texture(uT, uv); al = t.a; alb = pow(t.rgb / max(t.a, .001), vec3(2.2)) * .92; }
+    } else { vec4 t = texture(uT, uv); vec2 bd = min(uv, 1. - uv) / fwidth(uv); al = t.a * clamp(min(bd.x, bd.y) + .3, 0., 1.); alb = pow(t.rgb / max(t.a, .001), vec3(2.2)) * .92; }
     vec3 c = alb * (vec3(.30, .37, .52) * amb + vec3(1.02, .90, .74) * (.10 + .82 * raio) * sol * d);
     if (uI >= 0 && uB[uI].w > 0.) c += vec3(.5, .56, .66) * .05 * smoothstep(.25, 1., uv.x + 1. - uv.y);
     c = c * (1. + c * .10) / (1. + c * .22); // segura o branco
     c = pow(c * uTom, vec3(1. / 2.2)) + (hash(gl_FragCoord.xy) - .5) / 255.;
     cor = vec4(c, 1.) * al;
   }`;
-  function programa() {
+  function programa(fs) {
     const p = gl.createProgram();
-    [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(([t, src]) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.warn(gl.getShaderInfoLog(s)); });
+    [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]].forEach(([t, src]) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.warn(gl.getShaderInfoLog(s)); });
     gl.linkProgram(p);
-    if (gl.getProgramParameter(p, gl.LINK_STATUS)) return p;
+    if (gl.getProgramParameter(p, gl.LINK_STATUS)) { const U = {}; return { p, u: (n) => (n in U ? U[n] : (U[n] = gl.getUniformLocation(p, n))) }; }
     console.warn(gl.getProgramInfoLog(p));
     return null;
   }
 
   /* ---------- Preparação (refeita se o navegador perder o contexto) ---------- */
   const LADO = 22;
-  let prog, U, texturas = [], indices = 0;
+  let prog, sombra, mapa, alvoMapa, texturas = [], indices = 0;
   function preparar() {
-    prog = programa();
-    if (!prog) return false;
-    gl.useProgram(prog);
-    U = new Proxy({}, { get: (o, n) => (n in o ? o[n] : (o[n] = gl.getUniformLocation(prog, n))) });
+    prog = programa(FS); sombra = programa(FS_LUZ);
+    if (!prog || !sombra) { prog = null; return false; }
+    mapa = gl.createTexture(); alvoMapa = gl.createFramebuffer(); lm = [0, 0];
     const v = [], ix = [];
     for (let y = 0; y <= LADO; y++) for (let x = 0; x <= LADO; x++) v.push(x / LADO * 2 - 1, y / LADO * 2 - 1);
     for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) { const a = y * (LADO + 1) + x, b = a + LADO + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -135,7 +165,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const af = gl.getExtension("EXT_texture_filter_anisotropic");
     texturas = PAPEIS.map((p) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -158,8 +188,6 @@
     W = tela.clientWidth; H = tela.clientHeight;
     if (!W || !H) return;
     D = H * 1.9;
-    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.8e6 / (W * H)));
-    tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr);
     const m = mesa.getBoundingClientRect(), f = folha.getBoundingClientRect();
     topo = m.top + scrollY; fim = topo + m.height; heroH = mesa.querySelector(".hero").offsetHeight;
     destino = { x: f.left + f.width / 2 - W / 2, y: f.top + scrollY - topo, w: f.width, h: f.height };
@@ -186,11 +214,54 @@
   const suave = (t) => t * t * (3 - 2 * t), sai = (t) => 1 - Math.pow(1 - t, 3.2);
   let quadro = 0, pS = 0, inicio = 0, antes = 0, sobre = -1, estado = null;
   function precisa() { if (!quadro) quadro = requestAnimationFrame(desenhar); }
+
+  /* Resolução: nítida parada; em movimento, cai até a placa de vídeo acompanhar */
+  function desistir() { prog = null; estado = null; clearTimeout(espera); apontar(-1); mesa.classList.add("sem-webgl"); }
+  let escala = 1, travadas = 0, boas = 0, subidas = 0, continuo = false, tempos = [], espera = 0, nitida = false, lm = [0, 0];
+  function ritmo(intervalo) {
+    if (intervalo > 120 && !continuo) { tempos = []; return; } // vinha de uma pausa
+    tempos.push(intervalo);
+    if (tempos.length < 8) return;
+    const meio = tempos.sort((a, b) => a - b)[4];
+    tempos = [];
+    if (meio < 18 && escala < 1 && subidas < 2) { if (++boas > 2) { escala = Math.min(1, escala * 1.25); subidas++; boas = 0; } return; }
+    boas = 0;
+    if (escala > .5) { if (meio > 21) escala = Math.max(.5, escala * .8); }
+    else if (meio > 45 && ++travadas > 1) desistir();
+  }
+  function ajustarTela(q) {
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.8e6 / (W * H))) * q, w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; } // trocar o tamanho limpa a tela: só quando muda
+    const m = [Math.ceil(w / 2), Math.ceil(h / 2)];
+    if (m[0] === lm[0] && m[1] === lm[1]) return;
+    lm = m;
+    gl.bindTexture(gl.TEXTURE_2D, mapa);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, m[0], m[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, alvoMapa);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mapa, 0);
+  }
+  // desenha a mesa e os papéis, de baixo para cima, com o programa dado
+  function passada(g, t, ordem) {
+    gl.useProgram(g.p);
+    gl.uniform4fv(g.u("uA[0]"), A); gl.uniform4fv(g.u("uB[0]"), B); gl.uniform4fv(g.u("uC[0]"), C);
+    gl.uniform3f(g.u("uCam"), W / 2, H / 2, D); gl.uniform2f(g.u("uTilt"), cos(t), sin(t)); gl.uniform2f(g.u("uMesa"), W * 1.4, H * 1.8);
+    gl.uniform1i(g.u("uT"), 0);
+    gl.uniform1i(g.u("uI"), -1); gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
+    ordem.forEach((i) => {
+      gl.bindTexture(gl.TEXTURE_2D, texturas[i]); gl.uniform1i(g.u("uI"), i);
+      gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
+    });
+  }
+
   function desenhar(agora) {
     quadro = 0;
     if (!prog || !W) return;
     const rol = scrollY - topo;
     if (rol > fim - topo || document.hidden) return; // fora da tela
+    ritmo(agora - antes);
+    if (!prog) return;
     const dt = Math.min(50, agora - antes || 16); antes = agora;
     if (!inicio) inicio = agora;
     const desl = Math.max(rol, 0) - Math.max(0, rol - (fim - topo - H)); // rolagem vista pela tela fixa
@@ -216,20 +287,29 @@
     });
     estado = { t, desl };
 
-    gl.viewport(0, 0, tela.width, tela.height);
-    gl.uniform4fv(U["uA[0]"], A); gl.uniform4fv(U["uB[0]"], B); gl.uniform4fv(U["uC[0]"], C);
-    gl.uniform3f(U.uCam, W / 2, H / 2, D); gl.uniform2f(U.uTilt, cos(t), sin(t)); gl.uniform2f(U.uMesa, W * 1.4, H * 1.8);
-    gl.uniform2f(U.uDoc, 5000, 9000 - desl);
+    ajustarTela(nitida ? 1 : escala);
+    clearTimeout(espera);
+    if (!nitida && escala < 1) espera = setTimeout(() => { nitida = true; precisa(); }, 200); // parou: volta à nítida
+    nitida = false;
+
+    const ordem = PAPEIS.map((p, i) => i).filter((i) => Math.abs(PAPEIS[i].y) - PAPEIS[i].hh * 1.5 <= H * 1.1).sort((a, b) => PAPEIS[a].z - PAPEIS[b].z);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, alvoMapa);
+    gl.viewport(0, 0, lm[0], lm[1]); gl.disable(gl.BLEND);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); // o mapa não pode ser lido enquanto é escrito
+    passada(sombra, t, ordem);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, tela.width, tela.height); gl.enable(gl.BLEND);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mapa); gl.activeTexture(gl.TEXTURE0);
+    gl.useProgram(prog.p);
     const larg = W >= 900;
-    gl.uniform4f(U.uJanela, W * (larg ? .30 : .12), H * (larg ? .02 : -.22) + desl * .55, larg ? Math.min(W * .23, H * .42) : W * .5, 0);
-    gl.uniform1f(U.uTom, 1);
-    gl.uniform1i(U.uI, -1); gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
-    PAPEIS.map((p, i) => i).sort((a, b) => PAPEIS[a].z - PAPEIS[b].z).forEach((i) => {
-      const p = PAPEIS[i];
-      if (Math.abs(p.y) - p.hh * 1.5 > H * 1.1) return;
-      gl.bindTexture(gl.TEXTURE_2D, texturas[i]); gl.uniform1i(U.uI, i);
-      gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
-    });
+    gl.uniform1i(prog.u("uLuz"), 1); gl.uniform2f(prog.u("uEsc"), lm[0] / tela.width, lm[1] / tela.height);
+    gl.uniform2f(prog.u("uDoc"), 5000, 9000 - desl);
+    gl.uniform4f(prog.u("uJanela"), W * (larg ? .30 : .12), H * (larg ? .02 : -.22) + desl * .55, larg ? Math.min(W * .23, H * .42) : W * .5, 0);
+    gl.uniform1f(prog.u("uTom"), 1);
+    passada(prog, t, ordem);
+    continuo = segue;
     if (segue) precisa();
   }
 
@@ -273,8 +353,8 @@
       addEventListener("resize", medir);
       document.addEventListener("visibilitychange", precisa);
       if ("ResizeObserver" in window) { const ro = new ResizeObserver(medir); ro.observe(mesa); ro.observe(mesa.querySelector(".hero__in")); }
-      tela.addEventListener("webglcontextlost", (e) => { e.preventDefault(); prog = null; });
-      tela.addEventListener("webglcontextrestored", () => { preparar(); precisa(); });
+      tela.addEventListener("webglcontextlost", (e) => { e.preventDefault(); prog = null; mesa.classList.add("sem-webgl"); }); // entra a foto reserva
+      tela.addEventListener("webglcontextrestored", () => { if (preparar()) { mesa.classList.remove("sem-webgl"); precisa(); } });
     })
     .catch((e) => { console.warn("mesa:", e && e.message); mesa.classList.add("sem-webgl"); });
 })();

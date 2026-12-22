@@ -79,17 +79,21 @@
   });
 
   let focoAntes = null;
+  const fundo = ["main", ".nav", ".rodape", ".wa", ".skip", ".tec"].map((s) => $(s));
   function abrirAtalhos() {
     focoAntes = document.activeElement;
     painel.hidden = false;
+    fundo.forEach((el) => el && (el.inert = true));
     $(".atalhos__fechar", painel).focus();
   }
   function fecharAtalhos() {
     if (painel.hidden) return;
     painel.hidden = true;
+    fundo.forEach((el) => el && (el.inert = false));
     if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true });
   }
   $$("[data-fechar]", painel).forEach((b) => b.addEventListener("click", fecharAtalhos));
+  document.addEventListener("atalho:fechar-lista", fecharAtalhos);
   $$("[data-abrir-atalhos]").forEach((b) => b.addEventListener("click", abrirAtalhos));
 
   document.addEventListener("keydown", (e) => {

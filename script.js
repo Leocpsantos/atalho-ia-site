@@ -144,6 +144,7 @@ function marcarCmdk() {
 }
 const fundoDaPagina = [$("main"), $(".nav"), $(".rodape"), $(".wa"), $(".skip")];
 function abrirCmdk() {
+  document.dispatchEvent(new Event("atalho:fechar-lista"));
   focoAntes = document.activeElement;
   cmdk.hidden = false;
   cmdkBusca.value = "";
