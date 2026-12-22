@@ -165,7 +165,7 @@
     destino = { x: f.left + f.width / 2 - W / 2, y: f.top + scrollY - topo, w: f.width, h: f.height };
     const largo = W >= 900, A4 = largo ? lim(Math.min(heroH * .56, W * .33), 300, 560) : lim(W * .72, 230, 400);
     const base = Math.min(heroH, H * 1.15), larg = Math.min(W, 1800);
-    const texto = mesa.querySelector(".hero__nota").getBoundingClientRect().bottom + scrollY - topo + 14;
+    const texto = mesa.querySelector(".hero__nota").getBoundingClientRect().bottom + scrollY - topo + (innerWidth < 374 ? 44 : 14);
     PAPEIS.forEach((p, i) => {
       const [fx, fy, g] = largo ? p.largo : p.alto;
       p.hw = p.w * A4 / 2; p.hh = p.h * A4 / 2;
