@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atalho IA · Inteligência artificial sob medida</title>
 <meta name="description" content="Sistemas, automações, sites e painéis com inteligência artificial, feitos sob medida para a rotina da sua empresa. Atendimento online em todo o Brasil.">
-<meta name="theme-color" content="#0A1220">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1B2D">
 <link rel="canonical" href="https://atalho.ia.br/">
 <link rel="icon" type="image/svg+xml" href="assets/simbolo-tecla.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
@@ -26,8 +27,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6.2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=7.0">
 
 <script type="application/ld+json">
 {
@@ -43,22 +44,11 @@
 }
 </script>
 <script>
-/* Endereço oficial: leva quem chega pelo www ou pelo endereço antigo (.pages.dev) para atalho.ia.br */
-if (/^(www\.atalho\.ia\.br|atalho-ia-8l4\.pages\.dev)$/.test(location.hostname)) location.replace("https://atalho.ia.br" + location.pathname + location.search + location.hash);
+/* VERSÃO DE TESTE: ao publicar na oficial, recolocar aqui o desvio de www e .pages.dev para atalho.ia.br (ver o ramo main) e tirar o noindex */
 if (location.hash === "#mapa") location.replace("mapa.html"); /* o mapa ganhou página própria */
 document.documentElement.classList.add("js");
-/* Abertura: na primeira entrada da sessão (sem âncora) e sempre que a página é atualizada.
-   Com "reduzir movimento" não aparece (?movimento na URL liga de novo, para testar). */
-(function () { try {
-  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-  var recarga = nav ? nav.type === "reload" : (performance.navigation && performance.navigation.type === 1);
-  var primeira = !sessionStorage.getItem("intro-vista") && !location.hash;
-  var calmo = !/[?&]movimento/.test(location.search) && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if ((recarga || primeira) && !calmo) document.documentElement.classList.add("com-intro");
-  // garantia: se o intro.js não carregar, a abertura some sozinha
-  setTimeout(function () { document.documentElement.classList.remove("com-intro"); }, 7000);
-} catch (e) {} })();
 </script>
+<link rel="preload" as="image" href="assets/mesa/contrato.webp?v=7">
 </head>
 <body>
 
@@ -72,44 +62,23 @@ document.documentElement.classList.add("js");
   <symbol id="seta" viewBox="0 0 24 24"><path d="M6 18 L18 6 M9 6 H18 V15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<!-- Abertura (intro.js): a tecla é apertada, o caminho longo aparece, a seta corta e a tela sai na direção da seta -->
-<div class="intro" id="intro">
-  <div class="intro__centro" aria-hidden="true">
-    <div class="intro__tecla">
-      <svg viewBox="0 0 120 120">
-        <defs><mask id="intro-m" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><path class="intro__revela" d="M30 88 V28 H90" pathLength="1"/></mask></defs>
-        <path class="intro__longo" mask="url(#intro-m)" d="M30 88 V28 H90"/>
-        <path class="intro__seta" d="M30 88 L88 30" pathLength="1"/>
-        <path class="intro__ponta" d="M60 28 H90 V58"/>
-        <circle class="intro__inicio" cx="30" cy="88" r="9"/>
-      </svg>
-    </div>
-    <p class="intro__marca"><span style="--i:0">a</span><span style="--i:1">t</span><span style="--i:2">a</span><span style="--i:3">l</span><span style="--i:4">h</span><span style="--i:5">o</span><b>IA</b></p>
-    <p class="intro__frase">o caminho mais curto</p>
-  </div>
-  <button class="intro__pular" type="button">Pular abertura <kbd>esc</kbd></button>
-</div>
-
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<div class="progresso" aria-hidden="true"><span></span></div>
 
-<!-- ============ NAV ============ -->
 <header class="nav">
-  <div class="nav__pill">
-    <a class="marca" href="#topo" aria-label="Atalho IA, início">
+  <div class="wrap nav__in">
+    <a class="marca" href="#topo" aria-label="Atalho IA, voltar ao topo">
       <span class="marca__tecla"><svg><use href="#sym"/></svg></span>
       <span class="marca__nome">atalho</span><span class="marca__ia">IA</span>
     </a>
     <nav class="nav__links" id="menu" aria-label="Principal">
-      <a href="#demos">Demonstrações</a>
-      <a href="#como">Como funciona</a>
-      <a href="#setores">Setores</a>
       <a href="#projeto">Projeto</a>
+      <a href="#setores">Setores</a>
+      <a href="#demos">Exemplos</a>
+      <a href="#como">Como funciona</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
     <div class="nav__acoes">
-      <button class="nav__busca" type="button" data-abrir-paleta aria-label="Buscar no site" title="Buscar no site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L20 20"/></svg></button>
-      <a class="btn btn--claro btn--sm" href="#contato" data-wa data-ima>Fale conosco</a>
+      <a class="btn btn--contorno" href="#contato" data-wa>Fale conosco</a>
       <button class="nav__burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
     </div>
   </div>
@@ -117,173 +86,92 @@ document.documentElement.classList.add("js");
 
 <main id="conteudo">
 
-  <!-- ============ HERO ============ -->
-  <section class="hero" id="topo" aria-labelledby="hero-titulo">
-    <div class="hero__fundo" aria-hidden="true">
-      <div class="hero__grade"></div>
-      <div class="hero__luz"></div>
-    </div>
+  <!-- ============ A MESA: topo + plano (mesa.js e plano.js) ============ -->
+  <div class="mesa" id="mesa">
+    <div class="mesa__fundo" aria-hidden="true"><canvas class="mesa__tela" id="mesa-tela"></canvas></div>
 
-    <div class="wrap hero__in">
-      <p class="selo"><span class="selo__ponto"></span>Inteligência artificial sob medida para empresas</p>
-
-      <h1 id="hero-titulo" class="hero__h1">O caminho mais curto entre o seu problema e a solução.</h1>
-
-      <!-- O logo vira a cena (desenhado por palco.js) -->
-      <div class="palco" id="palco" aria-hidden="true"></div>
-      <script>/* reserva o lugar do palco desde o primeiro desenho (a página não pula) */document.getElementById("topo").classList.add("palco-pronto");</script>
-
-      <div class="hero__base">
-      <p class="hero__sub">Sistemas, automações, sites e painéis com IA, feitos para a rotina da sua empresa.</p>
-      <div class="hero__acoes">
-        <a class="btn btn--laranja btn--g" id="hero-cta" href="#contato" data-wa data-ima>Chamar no WhatsApp <svg aria-hidden="true"><use href="#seta"/></svg></a>
-        <a class="btn btn--escuro btn--g" href="#setores">Ver no meu setor</a>
-      </div>
-
-      <!-- Paleta de comando: demonstração e contato ao mesmo tempo -->
-      <form class="paleta" id="paleta" autocomplete="off" novalidate>
-        <div class="paleta__barra">
-          <svg class="paleta__ico" aria-hidden="true"><use href="#sym"/></svg>
-          <label class="sr" for="pedido">O que toma o tempo da sua empresa?</label>
-          <input id="pedido" name="pedido" type="text" maxlength="240" placeholder="O que toma o tempo da sua empresa?" aria-describedby="paleta-dica">
-          <button class="paleta__enter" type="submit" aria-label="Enviar pelo WhatsApp"><kbd>↵</kbd></button>
+    <section class="hero" id="topo" aria-labelledby="hero-titulo">
+      <div class="wrap hero__in">
+        <h1 id="hero-titulo">O caminho mais curto entre o seu problema e a solução.</h1>
+        <p class="hero__sub">Criamos sistemas, automações, sites e painéis com inteligência artificial, sob medida para a rotina da sua empresa.</p>
+        <div class="hero__acoes">
+          <a class="btn btn--laranja" id="hero-cta" href="#contato" data-wa>Chamar no WhatsApp</a>
+          <a class="btn btn--contorno" href="#plano">Montar um plano</a>
         </div>
-        <div class="paleta__corpo">
-          <p class="paleta__grupo mono" id="paleta-grupo">Atalho sugerido</p>
-          <ul class="paleta__lista" id="paleta-lista"></ul>
+        <p class="hero__nota">Atendimento online em todo o Brasil. Você aprova cada etapa.</p>
+      </div>
+    </section>
+
+    <section class="plano" id="plano" aria-labelledby="plano-titulo">
+      <div class="wrap">
+        <div class="plano__folha" id="plano-folha">
+          <div class="plano__topo">
+            <span class="marca marca--papel" aria-hidden="true"><span class="marca__nome">atalho</span><span class="marca__ia">IA</span></span>
+            <p><span>Rascunho de plano, </span><span id="plano-data">hoje</span></p>
+          </div>
+
+          <h2 id="plano-titulo" tabindex="-1">O que toma o tempo da sua empresa?</h2>
+          <form class="plano__form" id="plano-form" autocomplete="off" novalidate>
+            <label class="sr" for="pedido">O que toma o tempo da sua empresa?</label>
+            <input id="pedido" name="pedido" type="text" maxlength="160" value="ler contratos para achar prazos" placeholder="Escreva em poucas palavras" enterkeyhint="go">
+            <button class="btn btn--tinta" type="submit">Montar o plano</button>
+          </form>
+          <div class="plano__chips" role="group" aria-label="Exemplos da mesa">
+            <button type="button" data-pedido="ler contratos para achar prazos" aria-pressed="true">Contratos</button>
+            <button type="button" data-pedido="responder clientes no WhatsApp" aria-pressed="false">WhatsApp</button>
+            <button type="button" data-pedido="juntar as planilhas de vendas" aria-pressed="false">Planilhas</button>
+            <button type="button" data-pedido="confirmar e remarcar horários" aria-pressed="false">Agenda</button>
+            <button type="button" data-pedido="passar pedidos para a planilha" aria-pressed="false">Pedidos</button>
+            <button type="button" data-pedido="controlar a manutenção das máquinas" aria-pressed="false">Manutenção</button>
+          </div>
+          <p class="sr" id="plano-aviso" role="status"></p>
+
+          <div class="plano__saida" id="plano-saida">
+            <p class="plano__exemplo" id="plano-exemplo">Exemplo com o contrato da mesa. Escreva o seu caso para trocar.</p>
+            <div class="plano__bloco plano__bloco--ia"><h3>A IA assume</h3><ul id="plano-ia"></ul></div>
+            <div class="plano__bloco plano__bloco--gente"><h3>Fica com a sua equipe</h3><ul id="plano-gente"></ul></div>
+            <div class="plano__bloco"><h3>Por onde começar</h3><p id="plano-comeco"></p></div>
+            <div class="plano__bloco"><h3>Conversa com</h3><p id="plano-com"></p></div>
+            <div class="plano__bloco plano__bloco--extra"><h3>O que vamos perguntar</h3><ul id="plano-perguntas"></ul></div>
+          </div>
+
+          <div class="plano__pe">
+            <button type="button" class="btn btn--laranja" id="plano-enviar">Enviar este plano no WhatsApp</button>
+            <button type="button" class="btn btn--texto" id="plano-pdf">Salvar em PDF</button>
+            <p>Rascunho automático, montado no seu navegador. O texto só sai daqui se você enviar. Prazo e valor vêm na proposta.</p>
+          </div>
         </div>
-        <div class="paleta__rodape mono" id="paleta-dica">
-          <span><kbd>↵</kbd> abrir no WhatsApp</span>        </div>
-      </form>
-
-      <ul class="hero__provas mono" aria-label="Diferenciais">
-        <li>Conecta com WhatsApp, Planilhas, Excel e Power BI</li>
-        <li>Atendimento online em todo o Brasil</li>
-        <li>Você aprova cada etapa</li>
-      </ul>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <!-- ============ DEMOS (BENTO) ============ -->
-  <section class="secao" id="demos" aria-labelledby="demos-titulo">
+  <!-- ============ PROJETO ============ -->
+  <section class="secao clara" id="projeto" aria-labelledby="projeto-titulo">
     <div class="wrap">
-      <header class="cab">
-        <p class="rotulo"><kbd title="Atalho: 1">1</kbd>Demonstrações</p>
-        <h2 id="demos-titulo" tabindex="-1">Veja o que dá para construir.</h2>
-        <p class="cab__sub">Três exemplos. Cada solução é ajustada aos dados, às ferramentas e ao jeito de trabalhar de quem vai usar.</p>
-      </header>
-
-      <div class="bento">
-        <article class="cartao cartao--doc">
-          <div class="cartao__topo">
-            <span class="tag mono">Documentos</span>
-            <h3>Lê o contrato e entrega o que importa</h3>
-          </div>
-          <div class="doc" aria-hidden="true">
-            <div class="doc__folha">
-              <i style="--w:92%"></i><i style="--w:78%"></i><i class="grifo" style="--w:64%"></i><i style="--w:88%"></i><i style="--w:70%"></i><i class="grifo" style="--w:82%"></i><i style="--w:56%"></i>
-            </div>
-            <div class="doc__chips">
-              <span class="chip"><b>Prazo</b> 30 dias</span>
-              <span class="chip"><b>Multa</b> 2% ao mês</span>
-              <span class="chip"><b>Renovação</b> automática</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="cartao cartao--painel">
-          <div class="cartao__topo">
-            <span class="tag mono">Painéis</span>
-            <h3>Planilhas viram um painel que se atualiza sozinho</h3>
-          </div>
-          <div class="painel" aria-hidden="true">
-            <div class="painel__kpi"><small class="mono">vendas do mês · exemplo</small><strong class="painel__num" data-alvo="184320">R$ 184.320</strong><span class="painel__delta mono">▲ 12% sobre o mês anterior</span></div>
-            <div class="painel__barras">
-              <span style="--h:38%"></span><span style="--h:52%"></span><span style="--h:46%"></span><span style="--h:61%"></span><span style="--h:58%"></span><span style="--h:72%"></span><span style="--h:68%"></span><span class="ultimo" style="--h:90%"></span>
-            </div>
-          </div>
-        </article>
-
-        <article class="cartao cartao--sistema">
-          <div class="cartao__topo">
-            <span class="tag mono">Sistemas</span>
-            <h3>Um sistema que avisa antes de o problema acontecer</h3>
-          </div>
-          <div class="tabela" role="table" aria-label="Exemplo de controle de máquinas">
-            <div class="tabela__l tabela__l--cab" role="row"><span role="columnheader">Máquina</span><span role="columnheader">Última revisão</span><span role="columnheader">Situação</span></div>
-            <div class="tabela__l" role="row"><span role="cell">Trator 6110</span><span role="cell" class="mono">02/10</span><span role="cell"><em class="st st--alerta">revisão em 3 dias</em></span></div>
-            <div class="tabela__l" role="row"><span role="cell">Colheitadeira S700</span><span role="cell" class="mono">18/09</span><span role="cell"><em class="st st--ok">em dia</em></span></div>
-            <div class="tabela__l" role="row"><span role="cell">Pulverizador 4730</span><span role="cell" class="mono">11/07</span><span role="cell"><em class="st st--atraso">atrasada</em></span></div>
-            <div class="tabela__l" role="row"><span role="cell">Caminhão 24.280</span><span role="cell" class="mono">29/09</span><span role="cell"><em class="st st--ok">em dia</em></span></div>
-          </div>
-        </article>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ============ SEGURE A TECLA (segure.js) ============ -->
-  <section class="secao secao--segure" id="segure" aria-labelledby="segure-titulo">
-    <div class="wrap segure">
-      <header class="segure__cab">
-        <p class="rotulo"><kbd title="Atalho: 2">2</kbd>Um dia comum</p>
-        <h2 id="segure-titulo" tabindex="-1">Segure a tecla e risque o repetitivo.</h2>
-      </header>
-      <p class="segure__texto"><s>Responder a mesma pergunta de ontem,</s> <b>atender bem,</b> <s>copiar o pedido para a planilha,</s> <s>procurar aquele contrato,</s> <s>cobrar quem atrasou,</s> <b>fechar negócio</b> <s>e montar o relatório,</s> <s>remarcar horários</s> <b>e pensar no próximo passo.</b></p>
-      <div class="segure__acao">
-        <button type="button" class="segure__tecla"><span class="segure__topo"><span class="segure__rotulo">Segure</span><svg aria-hidden="true"><use href="#seta"/></svg></span></button>
-        <p class="segure__fim"><a class="btn btn--escuro" href="#contato" data-wa>Quero um dia assim</a> <a class="segure__mapa" href="mapa.html">Mapear a minha rotina</a></p>
-        <p class="sr segure__aviso" aria-live="polite"></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ COMO FUNCIONA ============ -->
-  <section class="secao secao--como" id="como" aria-labelledby="como-titulo">
-    <div class="wrap">
-      <header class="cab cab--centro">
-        <p class="rotulo"><kbd title="Atalho: 3">3</kbd>Como funciona</p>
-        <h2 id="como-titulo" tabindex="-1">Quatro teclas. Um atalho.</h2>
-        <p class="cab__sub">Um processo curto e transparente. Antes de começar, você já sabe o que vai receber, quanto custa e quando fica pronto.</p>
-      </header>
-
-      <div class="como__grade">
-      <div class="como__palco" aria-hidden="true"></div>
-      <ol class="acorde" id="acorde">
-        <li class="acorde__item">
-          <span class="tecla"><span class="tecla__topo"><small class="mono">1</small>Conversa</span></span>
-          <p>Você conta o que toma tempo na rotina. Sem compromisso e sem termos técnicos.</p>
-        </li>
-        <li class="acorde__mais" aria-hidden="true">+</li>
-        <li class="acorde__item">
-          <span class="tecla"><span class="tecla__topo"><small class="mono">2</small>Proposta</span></span>
-          <p>Apresentamos a solução em linguagem simples, com prazo e valor combinados.</p>
-        </li>
-        <li class="acorde__mais" aria-hidden="true">+</li>
-        <li class="acorde__item">
-          <span class="tecla"><span class="tecla__topo"><small class="mono">3</small>Construção</span></span>
-          <p>Desenvolvemos e mostramos o andamento. Você testa e pede ajustes.</p>
-        </li>
-        <li class="acorde__mais" aria-hidden="true">+</li>
-        <li class="acorde__item">
-          <span class="tecla tecla--laranja"><span class="tecla__topo"><small class="mono">4</small>Entrega</span></span>
-          <p>Colocamos para funcionar, ensinamos a usar e acompanhamos depois.</p>
-        </li>
-      </ol>
+      <figure class="projeto__tela">
+        <img class="projeto__desk" src="assets/projeto-advocacia-desktop.jpg?v=2" alt="Topo do site da Altrão &amp; Pocibom Advogados no computador: fundo escuro, título “Defesa técnica. Compromisso humano.” e o monograma AP em dourado" width="1440" height="536" loading="lazy">
+        <img class="projeto__cel" src="assets/projeto-advocacia-celular.jpg?v=2" alt="O mesmo site aberto no celular" width="390" height="590" loading="lazy">
+      </figure>
+      <div class="projeto__txt">
+        <div>
+          <h2 id="projeto-titulo" tabindex="-1">Altrão &amp; Pocibom Advogados</h2>
+          <a class="link" href="https://altraoepocibomadv.com.br" target="_blank" rel="noopener">Ver o site no ar</a>
+        </div>
+        <p><b>O pedido.</b> Reunir num lugar só as áreas de atuação, os sócios e o contato do escritório, com um visual à altura da marca.</p>
+        <p><b>A entrega.</b> Página única com domínio próprio, dúvidas frequentes e o WhatsApp de cada advogado, dentro das regras de publicidade da OAB.</p>
       </div>
     </div>
   </section>
 
   <!-- ============ SETORES: a IA trabalhando (setores.js) ============ -->
-  <section class="secao secao--areia" id="setores" aria-labelledby="setores-titulo">
+  <section class="secao clara secao--setores" id="setores" aria-labelledby="setores-titulo">
     <div class="wrap">
       <header class="cab">
-        <p class="rotulo rotulo--escuro"><kbd title="Atalho: 4">4</kbd>Setores</p>
-        <h2 id="setores-titulo" tabindex="-1">Veja a IA trabalhando no seu setor.</h2>
-        <p class="cab__sub">Escolha o seu e acompanhe a conversa com o cliente e os passos que a IA faz por trás.</p>
+        <h2 id="setores-titulo" tabindex="-1">Veja a IA trabalhando no seu setor</h2>
+        <p>Acompanhe a conversa com o cliente e o que a IA faz por trás. O último passo é sempre de uma pessoa da sua equipe.</p>
       </header>
-      <div class="setor-tabs" role="tablist" aria-label="Setores">
+      <div class="setores">
+        <div class="setor-tabs" role="tablist" aria-label="Setores">
         <button type="button" class="setor-tab" role="tab" id="st-juridico" data-setor="juridico" aria-controls="agente" aria-selected="true">Jurídico</button>
         <button type="button" class="setor-tab" role="tab" id="st-contabil" data-setor="contabil" aria-controls="agente" aria-selected="false" tabindex="-1">Contabilidade</button>
         <button type="button" class="setor-tab" role="tab" id="st-agro" data-setor="agro" aria-controls="agente" aria-selected="false" tabindex="-1">Agro e usinas</button>
@@ -292,60 +180,109 @@ document.documentElement.classList.add("js");
         <button type="button" class="setor-tab" role="tab" id="st-educacao" data-setor="educacao" aria-controls="agente" aria-selected="false" tabindex="-1">Educação</button>
         <button type="button" class="setor-tab" role="tab" id="st-marketing" data-setor="marketing" aria-controls="agente" aria-selected="false" tabindex="-1">Marketing</button>
         <button type="button" class="setor-tab" role="tab" id="st-servicos" data-setor="servicos" aria-controls="agente" aria-selected="false" tabindex="-1">Serviços</button>
-      </div>
-      <div class="agente" id="agente" role="tabpanel" aria-labelledby="st-juridico">
-        <div class="agente__chat">
-          <p class="agente__eti mono"><span>WhatsApp da empresa</span><span>exemplo</span></p>
-          <div class="agente__msgs" id="agente-msgs"></div>
         </div>
-        <div class="agente__log">
-          <p class="agente__eti mono"><span>O que a IA faz</span><button type="button" class="agente__replay" id="agente-replay">Ver de novo</button></p>
-          <ol class="agente__passos" id="agente-passos"></ol>
+        <div class="agente" id="agente" role="tabpanel" aria-labelledby="st-juridico">
+          <div class="agente__chat">
+            <p class="agente__eti"><span>WhatsApp da empresa</span><span>Exemplo</span></p>
+            <div class="agente__msgs" id="agente-msgs"></div>
+          </div>
+          <div class="agente__log">
+            <p class="agente__eti"><span>O que a IA faz</span><button type="button" class="agente__replay" id="agente-replay">Ver de novo</button></p>
+            <ol class="agente__passos" id="agente-passos"></ol>
+          </div>
+          <div class="agente__pe">
+            <p><b>Hoje</b><span id="agente-antes"></span></p>
+            <p><b>Com o atalho</b><span id="agente-depois"></span></p>
+            <a class="btn btn--laranja" id="agente-cta" href="#contato" data-wa>Quero isso no meu setor</a>
+          </div>
+          <noscript><p>Triagem de documentos, atendimento, agenda, lembretes e relatórios, adaptados a cada setor.</p></noscript>
         </div>
-        <div class="agente__pe">
-          <p class="agente__antes"><b class="mono">antes</b><span id="agente-antes"></span></p>
-          <p class="agente__depois"><b class="mono">atalho</b><span id="agente-depois"></span></p>
-          <a class="btn btn--laranja" id="agente-cta" href="#contato" data-wa>Quero isso no meu setor <svg aria-hidden="true"><use href="#seta"/></svg></a>
-        </div>
-        <noscript><p>Triagem de documentos, atendimento, agenda, lembretes e relatórios, adaptados a cada setor.</p></noscript>
       </div>
     </div>
   </section>
 
-  <!-- ============ PROJETO ============ -->
-  <section class="secao" id="projeto" aria-labelledby="projeto-titulo">
-    <div class="wrap projeto">
-      <div class="projeto__txt">
-        <p class="rotulo"><kbd title="Atalho: 5">5</kbd>Projeto entregue <span class="rotulo__tag">jurídico</span></p>
-        <h2 id="projeto-titulo" tabindex="-1">Site para a Altrão &amp; Pocibom Advogados.</h2>
-        <dl class="ficha">
-          <div><dt class="mono">desafio</dt><dd>Reunir num lugar só as áreas de atuação, os sócios e o contato do escritório, com um visual à altura da marca.</dd></div>
-          <div><dt class="mono">solução</dt><dd>Página única com as áreas de atuação, os sócios, as dúvidas frequentes e o WhatsApp de cada advogado, dentro das regras de publicidade da OAB. No ar, com domínio próprio.</dd></div>
-        </dl>
-        <a class="projeto__link" href="https://altraoepocibomadv.com.br" target="_blank" rel="noopener">
-          <span>Ver o site no ar</span><span class="mono">altraoepocibomadv.com.br</span><svg aria-hidden="true"><use href="#seta"/></svg>
-        </a>
+  <!-- ============ EXEMPLOS: os papéis da mesa, resolvidos ============ -->
+  <section class="secao clara" id="demos" aria-labelledby="demos-titulo">
+    <div class="wrap">
+      <header class="cab">
+        <h2 id="demos-titulo" tabindex="-1">Três papéis da mesa, resolvidos</h2>
+        <p>Exemplos com dados fictícios. Cada solução é ajustada aos dados e às ferramentas de quem vai usar.</p>
+      </header>
+      <div class="bento" role="group" tabindex="0" aria-label="Três exemplos">
+        <article class="caso cartao">
+          <div class="caso__cena" aria-hidden="true">
+            <img src="assets/mesa/contrato.webp?v=7" alt="" width="704" height="996" loading="lazy">
+            <dl class="resumo">
+              <div><dt>Vigência</dt><dd>12 meses</dd></div>
+              <div><dt>Renovação</dt><dd>automática</dd></div>
+              <div><dt>Aviso para sair</dt><dd>30 dias antes</dd></div>
+              <div><dt>Multa por atraso</dt><dd>2% ao mês</dd></div>
+            </dl>
+          </div>
+          <h3>O contrato vira um resumo</h3>
+          <p>A IA lê tudo, separa o que importa e avisa antes do vencimento.</p>
+        </article>
+        <article class="caso cartao cartao--painel">
+          <div class="caso__cena" aria-hidden="true">
+            <img class="deitada" src="assets/mesa/planilha.webp?v=7" alt="" width="996" height="704" loading="lazy">
+            <div class="painel">
+              <p>Vendas de novembro</p>
+              <strong class="painel__num" data-alvo="184320">R$ 184.320</strong>
+              <div class="painel__barras"><span style="--h:38%"></span><span style="--h:52%"></span><span style="--h:46%"></span><span style="--h:61%"></span><span style="--h:58%"></span><span style="--h:72%"></span><span style="--h:68%"></span><span class="ultimo" style="--h:90%"></span></div>
+            </div>
+          </div>
+          <h3>A planilha vira um painel</h3>
+          <p>Os dados que você já tem viram gráficos que se atualizam sozinhos.</p>
+        </article>
+        <article class="caso cartao">
+          <div class="caso__cena" aria-hidden="true">
+            <img src="assets/mesa/ficha.webp?v=7" alt="" width="616" height="872" loading="lazy">
+            <ul class="avisos">
+              <li><b>Trator 6110</b><span class="st st--alerta">Revisão em 3 dias</span></li>
+              <li><b>Pulverizador 4730</b><span class="st st--atraso">Atrasada</span></li>
+              <li><b>Colheitadeira S700</b><span class="st st--ok">Em dia</span></li>
+            </ul>
+          </div>
+          <h3>A lista vira um aviso</h3>
+          <p>O sistema acompanha cada máquina e fala antes de o problema acontecer.</p>
+        </article>
       </div>
-      <figure class="projeto__tela">
-        <div class="janela">
-          <div class="janela__barra" aria-hidden="true"><i></i><i></i><i></i><span class="mono">altraoepocibomadv.com.br</span></div>
-          <img src="assets/projeto-advocacia-desktop.jpg?v=2" alt="Topo do site da Altrão &amp; Pocibom Advogados no computador: fundo escuro, título “Defesa técnica. Compromisso humano.” e o monograma AP em dourado" width="1440" height="536" loading="lazy">
-        </div>
-        <div class="projeto__cel">
-          <img src="assets/projeto-advocacia-celular.jpg?v=2" alt="O mesmo site aberto no celular" width="390" height="590" loading="lazy">
-        </div>
-      </figure>
+    </div>
+  </section>
+
+  <!-- ============ SEGURE E RISQUE (segure.js) ============ -->
+  <section class="secao escura secao--segure" id="segure" aria-labelledby="segure-titulo">
+    <div class="wrap">
+      <h2 id="segure-titulo" class="segure__titulo" tabindex="-1">Um dia comum. Segure o botão e risque o que se repete.</h2>
+      <p class="segure__texto"><s>Responder a mesma pergunta de ontem,</s> <b>atender bem,</b> <s>copiar o pedido para a planilha,</s> <s>procurar aquele contrato,</s> <s>cobrar quem atrasou,</s> <b>fechar negócio</b> <s>e montar o relatório,</s> <s>remarcar horários</s> <b>e pensar no próximo passo.</b></p>
+      <div class="segure__acao">
+        <button type="button" class="segure__tecla"><span class="segure__rotulo">Segure para riscar</span></button>
+        <p class="segure__fim"><a class="link" href="mapa.html">Mapear a rotina da sua empresa</a></p>
+        <p class="sr segure__aviso" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMO FUNCIONA ============ -->
+  <section class="secao clara" id="como" aria-labelledby="como-titulo">
+    <div class="wrap">
+      <header class="cab">
+        <h2 id="como-titulo" tabindex="-1">Quatro passos, em linha reta</h2>
+        <p>Antes de começar, você já sabe o que vai receber, quanto custa e quando fica pronto.</p>
+      </header>
+      <ol class="passos" id="acorde">
+        <li><h3>Conversa</h3><p>Você conta o que toma tempo na rotina. Sem compromisso e sem termos técnicos.</p></li>
+        <li><h3>Proposta</h3><p>Apresentamos a solução em linguagem simples, com prazo e valor combinados.</p></li>
+        <li><h3>Construção</h3><p>Desenvolvemos e mostramos o andamento. Você testa e pede ajustes.</p></li>
+        <li><h3>Entrega</h3><p>Colocamos para funcionar, ensinamos a usar e acompanhamos depois.</p></li>
+      </ol>
     </div>
   </section>
 
   <!-- ============ DÚVIDAS ============ -->
-  <section class="secao secao--duvidas" id="duvidas" aria-labelledby="duvidas-titulo">
+  <section class="secao clara secao--duvidas" id="duvidas" aria-labelledby="duvidas-titulo">
     <div class="wrap duvidas">
-      <header class="cab">
-        <p class="rotulo"><kbd title="Atalho: 6">6</kbd>Dúvidas</p>
-        <h2 id="duvidas-titulo" tabindex="-1">Perguntas frequentes.</h2>
-        <p class="cab__sub">Não achou a sua? Escreva no WhatsApp e respondemos.</p>
-      </header>
+      <h2 id="duvidas-titulo" tabindex="-1">Perguntas frequentes</h2>
       <div class="duvidas__lista">
         <details>
           <summary>Preciso entender de tecnologia ou de IA?</summary>
@@ -372,34 +309,30 @@ document.documentElement.classList.add("js");
   </section>
 
   <!-- ============ CONTATO ============ -->
-  <section class="final" id="contato" aria-labelledby="final-titulo">
-    <div class="final__feixe" aria-hidden="true"></div>
+  <section class="final escura" id="contato" aria-labelledby="final-titulo">
     <div class="wrap final__in">
-      <h2 id="final-titulo" tabindex="-1">Pronto para pegar o atalho?</h2>
-      <p class="final__sub">Uma conversa rápida no WhatsApp para entender o seu caso. Sem compromisso.</p>
-      <a class="enter" href="#contato" data-wa data-ima>
-        <span class="enter__topo"><span class="enter__seta" aria-hidden="true">↵</span><span class="enter__txt"><small>Enter</small>Chamar no WhatsApp</span></span>
-      </a>
-      <p class="final__dica mono">Clique na tecla ou pressione <kbd>Enter</kbd></p>
-      <div class="final__contato">
-        <span class="mono">instagram</span>
-        <a href="https://www.instagram.com/atalho._ia/" target="_blank" rel="noopener">@atalho._ia</a>
-      </div>
+      <h2 id="final-titulo" tabindex="-1">Conte o que toma o seu tempo.</h2>
+      <p>Uma conversa rápida no WhatsApp para entender o seu caso. Sem compromisso.</p>
+      <a class="btn btn--laranja btn--g enter" href="#contato" data-wa>Chamar no WhatsApp</a>
+      <a class="link" href="https://www.instagram.com/atalho._ia/" target="_blank" rel="noopener">Instagram @atalho._ia</a>
     </div>
+    <svg class="final__seta" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 88 V28 H90" fill="none" stroke="#8A97AB" stroke-width="1.6" stroke-dasharray=".1 4.4" stroke-linecap="round"/><path d="M30 88 L89 29 M66 28 H90 V52" fill="none" stroke="#FF6A2B" stroke-width="5" stroke-linecap="square"/></svg>
   </section>
 </main>
 
-<footer class="rodape">
+<footer class="rodape escura">
   <div class="wrap rodape__in">
     <a class="marca" href="#topo" aria-label="Atalho IA, voltar ao topo">
       <span class="marca__tecla"><svg><use href="#sym"/></svg></span>
       <span class="marca__nome">atalho</span><span class="marca__ia">IA</span>
     </a>
-    <p>O caminho mais curto entre o seu problema e a solução.</p>
-    <button class="rodape__atalhos mono" type="button" data-abrir-atalhos>Pressione <kbd>?</kbd> para ver os atalhos do teclado</button>
-    <p class="mono rodape__copy">© <span id="ano">2026</span> Atalho IA</p>
+    <button class="rodape__atalhos" type="button" data-abrir-paleta>Buscar no site</button>
+    <button class="rodape__atalhos" type="button" data-abrir-atalhos>Atalhos do teclado</button>
+    <p>© <span id="ano">2026</span> Atalho IA</p>
   </div>
 </footer>
+
+<p class="mesa__dica" id="mesa-dica" aria-hidden="true"><b></b><span>Clique para ver o plano</span></p>
 
 <!-- Busca no site -->
 <div class="cmdk" id="cmdk" hidden>
@@ -419,16 +352,13 @@ document.documentElement.classList.add("js");
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.1c-2 0-3.9-.6-5.5-1.6l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6 0-5.8 4.7-10.5 10.6-10.5s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.300-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
 </a>
 
-<script src="intro.js?v=6.2"></script>
-<script src="script.js?v=6.2"></script>
-<script src="cursor.js?v=6.2"></script>
-<script src="tec-cerebro.js?v=6.2"></script>
-<script src="mascote.js?v=6.2"></script>
-<script src="interacoes.js?v=6.2"></script>
-<script src="segure.js?v=6.2"></script>
-<script src="setores.js?v=6.2"></script>
-<script src="palco.js?v=6.2" onerror="document.getElementById('topo').classList.remove('palco-pronto')"></script>
-<script src="trilho.js?v=6.2"></script>
-<script src="filme.js?v=6.2"></script>
+<script src="script.js?v=7.0"></script>
+<script src="mesa.js?v=7.0"></script>
+<script src="plano.js?v=7.0"></script>
+<script src="setores.js?v=7.0"></script>
+<script src="segure.js?v=7.0"></script>
+<script src="tec-cerebro.js?v=7.0"></script>
+<script src="mascote.js?v=7.0"></script>
+<script src="interacoes.js?v=7.0"></script>
 </body>
 </html>

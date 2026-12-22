@@ -185,12 +185,12 @@
 
   /* ---------- Tour pelo site ---------- */
   const PASSOS = [
-    { alvo: ".paleta", texto: "Comece por aqui: escreva o que toma o seu tempo e aperte Enter. A mensagem chega direto no nosso WhatsApp." },
-    { alvo: ".bento", texto: "Estas são exemplos do que dá para construir: leitura de contratos, painéis e sistemas." },
-    { alvo: ".segure__texto", texto: "Um dia de trabalho comum. Segure a tecla laranja e veja o que sobra quando a IA assume o repetitivo." },
-    { alvo: "#acorde", texto: "O processo tem quatro passos. Você sabe o prazo e o valor antes de começar." },
+    { alvo: ".plano__form", texto: "Comece por aqui: escreva o que toma o seu tempo e a folha vira um plano. Dá para mandar direto no nosso WhatsApp." },
+    { alvo: ".projeto__desk", texto: "Um projeto entregue e no ar: o site da Altrão & Pocibom Advogados." },
     { alvo: ".agente", texto: "Escolha o seu setor e veja a IA trabalhando: o que o cliente vê e o que acontece por trás." },
-    { alvo: ".enter", texto: "Quando quiser conversar, é só apertar esta tecla. Ou clique no Tec para tirar dúvidas." },
+    { alvo: ".bento", texto: "Os papéis da mesa, resolvidos: resumo de contrato, painel de vendas e aviso de manutenção." },
+    { alvo: "#acorde", texto: "O processo tem quatro passos. Você sabe o prazo e o valor antes de começar." },
+    { alvo: ".enter", texto: "Quando quiser conversar, é só usar este botão. Ou clique no Tec para tirar dúvidas." },
   ];
   let passo = -1;
   let destacado = null;
@@ -221,7 +221,7 @@
   function proximo() { if (passo < PASSOS.length - 1) irParaPasso(passo + 1); else concluirTour(); }
 
   function iniciarTour() {
-    if (!document.querySelector(".paleta")) { location.href = "./"; return; } // página do mapa: o tour fica na inicial
+    if (!document.querySelector("#plano")) { location.href = "./"; return; } // página do mapa: o tour fica na inicial
     fecharChat();
     emTour = true;
     guardar("tec-visto", "1");
@@ -271,7 +271,7 @@
   }
   async function mostrarNoSite(alvo, foco, nome) {
     fecharChat();
-    if (alvo === "#topo" && document.querySelector(".paleta")) {
+    if (alvo === "#topo" && document.querySelector("#plano")) {
       window.scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" });
       await aguardar(calmo ? 60 : 1000);
       feliz();
@@ -291,7 +291,7 @@
     if (!texto || !window.segure) { location.href = "./#segure"; return; }
     await enquadrar(texto);
     window.segure.mostrar();
-    falarRapido("O Tec segura a tecla. Olha o que sobra do dia.");
+    falarRapido("O Tec segura o botão. Olha o que sobra do dia.");
   }
   async function montarMapa(a) {
     fecharChat();
@@ -433,7 +433,7 @@
     atualizarCena();
     if (!chatIniciado) {
       chatIniciado = true;
-      adicionarMsg("tec", "Oi! Aqui é o Tec, assistente da Atalho IA. Pergunte do seu jeito sobre serviços, preço, prazo ou o seu setor.\n\nDica: conte quanto tempo uma tarefa leva, como \"2 horas por dia, 3 pessoas\", e o Tec faz a conta do mês.\n\nE dá pra pedir coisas: \"me mostra o projeto\", \"segura a tecla\", \"abre o mapa de uma loja\" ou \"volta pro topo\".");
+      adicionarMsg("tec", "Oi! Aqui é o Tec, assistente da Atalho IA. Pergunte do seu jeito sobre serviços, preço, prazo ou o seu setor.\n\nDica: conte quanto tempo uma tarefa leva, como \"2 horas por dia, 3 pessoas\", e o Tec faz a conta do mês.\n\nE dá pra pedir coisas: \"me mostra o projeto\", \"segura o botão\", \"abre o mapa de uma loja\" ou \"volta pro topo\".");
     }
     acenar();
     setTimeout(() => campo.focus({ preventScroll: true }), 50);
@@ -453,38 +453,8 @@
   });
   boneco.addEventListener("pointerenter", () => { if (!emTour) acenar(); });
 
-  /* ---------- Entrada na primeira visita ---------- */
-  function apresentar() {
-    // no celular não há espaço livre no topo: o tour fica só no clique no Tec
-    if (!fino || !document.querySelector(".paleta")) { guardar("tec-visto", "1"); return; }
-    falar("Oi! Um tour de 30 segundos?", [
-      ["Mostrar o site", iniciarTour, true],
-      ["Agora não", () => { guardar("tec-visto", "1"); calar(); }],
-    ]);
-    raiz.classList.add("convite"); // ao lado do Tec, sem cobrir o título
-    setTimeout(() => { if (raiz.classList.contains("convite")) { guardar("tec-visto", "1"); calar(); } }, 9000);
-  }
-  if (!ler("tec-visto")) {
-    let rolou = false;
-    // rolar a página responde o convite do tour com um "agora não"
-    window.addEventListener("scroll", () => {
-      rolou = true;
-      if (raiz.classList.contains("convite")) { guardar("tec-visto", "1"); calar(); }
-    }, { passive: true });
-    const entrar = () => setTimeout(() => {
-      if (!chat.hidden || emTour || rolou) return;
-      acenar();
-      apresentar();
-    }, calmo ? 600 : 4400); // espera a cena do topo terminar
-    // com a abertura, conta o tempo a partir de quando ela sai
-    let entrou = false;
-    const entrarUmaVez = () => { if (!entrou) { entrou = true; entrar(); } };
-    if (document.documentElement.classList.contains("com-intro") && !window.atalhoIntroFim) {
-      document.addEventListener("atalho:intro-fim", entrarUmaVez, { once: true });
-      setTimeout(entrarUmaVez, 6000);
-    } else entrarUmaVez();
-  }
-
+  /* (v7) O Tec não interrompe mais a primeira visita: fala só quando é chamado.
+     O tour continua no chat e na tecla G. */
   window.tec = {
     tour: iniciarTour,
     comemorar(texto) { feliz(); acenar(); falarRapido(texto); },

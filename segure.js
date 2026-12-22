@@ -50,7 +50,7 @@
     p = 0;
     pintar();
     sec.classList.remove("feito");
-    rotulo.textContent = "Segure";
+    rotulo.textContent = "Segure para riscar";
     aviso.textContent = "";
   }
 

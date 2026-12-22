@@ -1,61 +1,18 @@
-# Atalho IA — site
+# Site da Atalho IA (versão 7 em teste, ramo `premium`)
 
-Site da **Atalho IA**: sistemas, automações, sites e painéis com inteligência artificial, feitos sob medida para a rotina de cada empresa. Atendimento online em todo o Brasil.
+"A mesa de trabalho": HTML, CSS e JS puros, sem build e sem bibliotecas.
 
-**No ar:** https://atalho.ia.br
-
-> O caminho mais curto entre o seu problema e a solução.
-
-## O que tem no site
-
-- **Paleta de comando no topo:** o visitante digita o que toma o tempo dele e a mensagem vai direto para o WhatsApp.
-- **Tec, o mascote:** uma tecla com olhos de LED, parada no canto da tela, que respira, pisca, acena e acompanha o cursor com os olhos. Oferece um tour de 6 passos na primeira visita. Ao ser clicado, abre um assistente que roda no próprio navegador, sem servidor e sem custo (`tec-cerebro.js`). Ele entende cerca de 45 assuntos, sinônimos e erros de digitação, e manda para o WhatsApp o que não sabe responder.
-- **A IA trabalhando, por setor:** o visitante escolhe um de 8 setores e vê a conversa no WhatsApp e os passos que a IA faz por trás, com o último passo sempre de uma pessoa.
-- **Mapa do atalho (`/mapa`):** numa página própria, o visitante lista os passos de uma tarefa, o site desenha o caminho longo e traça o atalho, marcando os passos que a IA pode assumir.
-- **Segure a tecla (`segure.js`):** um dia de trabalho escrito por extenso. Enquanto o visitante segura a tecla, a linha laranja risca o repetitivo e sobra só o que precisa de gente.
-- **Interações:** atalhos de teclado (`?` mostra a lista), cursor em forma de rede neural, botões com efeito ímã, cartões que inclinam com o mouse, perguntas frequentes animadas e um easter egg escondido.
-- **Acessibilidade:** as animações respeitam a preferência "reduzir movimento" e o cursor personalizado só aparece com mouse.
-
-## Tecnologias
-
-HTML, CSS e JavaScript puros, sem framework e sem etapa de build. Fontes Space Grotesk, Inter e JetBrains Mono (Google Fonts). Publicado no Cloudflare Pages, com cabeçalhos de segurança e cache em `_headers`.
-
-Desenvolvido com o [Claude Code](https://claude.com/claude-code).
-
-## Estrutura
-
-| Arquivo | Função |
+| Arquivo | O que faz |
 |---|---|
-| `index.html` | Página única, com SEO, Open Graph e JSON-LD |
-| `styles.css` | Tokens de cor e estilos de cada seção |
-| `script.js` | Paleta de comando, demonstrações e links do WhatsApp |
-| `interacoes.js` | Atalhos de teclado, efeitos de rolagem e easter egg |
-| `mascote.js` | O Tec: animações, tour e janela do assistente |
-| `tec-cerebro.js` | Assistente do Tec, com respostas fixas e sem IA generativa |
-| `segure.js` | Segure a tecla: risca o repetitivo do dia |
-| `setores.js` | A IA trabalhando, por setor |
-| `mapa.html` e `mapa.js` | Mapa do atalho (página própria) |
-| `cursor.js` | Cursor neural |
-| `_headers` | Cabeçalhos do Cloudflare Pages |
-| `assets/` | Símbolo, favicon, avatar e imagem do projeto entregue |
+| `mesa.js` | Topo: papéis sobre uma mesa, em WebGL2 puro. Ao rolar, eles se recolhem para baixo da folha do plano. Clicar num papel preenche o plano. Só desenha quando algo muda. |
+| `plano.js` | A folha `#plano`: o texto da pessoa vira um plano de uma página (regras em `PLANOS`), com envio pelo WhatsApp e PDF pela impressão do navegador. |
+| `setores.js` | A IA trabalhando, por setor. |
+| `segure.js` | Segure e risque o que se repete. |
+| `mapa.js` | Página `mapa.html`. |
+| `mascote.js`, `tec-cerebro.js` | Tec, no canto e só quando chamado. |
+| `script.js`, `interacoes.js` | Menu, busca (Ctrl K), atalhos de teclado e perguntas. |
+| `assets/mesa/` | Papéis e foto reserva, gerados por `04-Codigo-fonte-canvas/mesa/` (`gerar-papeis.js` e `gerar-parada.js`). |
 
-## Rodar no computador
+Cores com função: laranja é o atalho, azul-caneta (`#2446B8`) é o que uma pessoa escreve ou decide, o resto é Tinta, Areia e papel.
 
-Sirva a pasta em um servidor local. Por exemplo:
-
-```bash
-npx serve .
-```
-
-Depois abra o endereço que aparecer no terminal.
-
-## Publicar
-
-```bash
-npx wrangler pages deploy . --project-name atalho-ia --branch main --commit-dirty=true
-```
-
-## Contato
-
-- Site: https://atalho.ia.br
-- Instagram: [@atalho._ia](https://www.instagram.com/atalho._ia/)
+**Antes de levar para a oficial:** tire o `noindex` de `index.html` e `mapa.html` e recoloque no `<head>` o desvio de www e `.pages.dev` para `atalho.ia.br` (está no ramo `main`).

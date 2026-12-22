@@ -362,11 +362,11 @@
   const ALVOS = [
     { id: "mapa", nome: "o mapa do atalho", re: /\bmapa\b/, alvo: "#mapa", foco: ".mapa__quadro" },
     { id: "topo", nome: "o topo", re: /\b(topo|inicio|comeco|home|la em cima|pagina inicial)\b/, alvo: "#topo" },
-    { id: "como", nome: "como funciona", re: /\b(como funciona|processo|passos|etapas|teclas)\b/, alvo: "#como", foco: "#acorde .tecla" },
-    { id: "demos", nome: "as demonstrações", re: /\b(demonstra\w*|demos?|exemplos?)\b/, alvo: "#demos", foco: ".bento .cartao" },
-    { id: "servicos", nome: "os serviços", re: /\b(servicos?)\b/, alvo: "#demos", foco: ".bento .cartao" },
+    { id: "como", nome: "como funciona", re: /\b(como funciona|processo|passos|etapas|teclas)\b/, alvo: "#como", foco: "#acorde" },
+    { id: "demos", nome: "as demonstrações", re: /\b(demonstra\w*|demos?|exemplos?)\b/, alvo: "#demos", foco: ".bento" },
+    { id: "servicos", nome: "os serviços", re: /\b(servicos?)\b/, alvo: "#demos", foco: ".bento" },
     { id: "setores", nome: "os setores", re: /\b(setor|setores|areas?|segmentos?)\b/, alvo: "#setores", foco: ".agente" },
-    { id: "projeto", nome: "o projeto entregue", re: /\b(projeto|projetos|portfolio|case|trabalhos?|escritorio de advocacia|advogados)\b/, alvo: "#projeto", foco: ".janela" },
+    { id: "projeto", nome: "o projeto entregue", re: /\b(projeto|projetos|portfolio|case|trabalhos?|escritorio de advocacia|advogados)\b/, alvo: "#projeto", foco: ".projeto__desk" },
     { id: "duvidas", nome: "as dúvidas", re: /\b(duvidas?|perguntas?|faq)\b/, alvo: "#duvidas", foco: ".duvidas__lista details" },
     { id: "contato", nome: "o contato", re: /\b(contato|enter|final|fim da pagina|rodape|la embaixo)\b/, alvo: "#contato", foco: ".enter" },
     { id: "ferramentas", nome: "as ferramentas", re: /\b(ferramentas|integracoes)\b/, alvo: "#topo" },
@@ -392,17 +392,17 @@
     const pediu = PEDIDO.test(n);
 
     // brincadeiras com o próprio Tec
-    if (/\b(pula|pule|salta|salte|danca|dance)\b/.test(n)) return { id: "comando", texto: sorteio(["O Tec se aposentou dos pulos e agora fica no canto. Serve um aceno?", "Pular dá trabalho demais. Fica um aceno, que é o atalho."]), acoes: [], sugestoes: ["Segura a tecla", "Me mostra o projeto"], executar: { tipo: "tec", acao: "acenar" } };
-    if (/\b(gruda|grude|segue|siga|pega|pegue)\b.*\b(cursor|mouse|ponteiro|setinha)\b/.test(n)) return { id: "comando", texto: "O Tec não sai do canto. De lá, os olhos acompanham o mouse, quando tem um por perto.", acoes: [], sugestoes: ["Segura a tecla", "Me mostra o projeto"] };
+    if (/\b(pula|pule|salta|salte|danca|dance)\b/.test(n)) return { id: "comando", texto: sorteio(["O Tec se aposentou dos pulos e agora fica no canto. Serve um aceno?", "Pular dá trabalho demais. Fica um aceno, que é o atalho."]), acoes: [], sugestoes: ["Segura o botão", "Me mostra o projeto"], executar: { tipo: "tec", acao: "acenar" } };
+    if (/\b(gruda|grude|segue|siga|pega|pegue)\b.*\b(cursor|mouse|ponteiro|setinha)\b/.test(n)) return { id: "comando", texto: "O Tec não sai do canto. De lá, os olhos acompanham o mouse, quando tem um por perto.", acoes: [], sugestoes: ["Segura o botão", "Me mostra o projeto"] };
     if (/\b(some|suma|sai daqui|esconde|esconda|vai embora|xo)\b/.test(n)) return { id: "comando", texto: "Tá bom, o Tec se abaixa no canto. Para chamar de volta, é só clicar nele.", acoes: [], sugestoes: [], executar: { tipo: "tec", acao: "abaixar" } };
 
-    if (/\b(segur(a|e|ar)|aperta|aperte)\b.*\btecla\b|\briscar?\b.*\brepetitivo\b/.test(n)) return { id: "comando", texto: "Deixa com o Tec. Ele aperta, a linha laranja risca.", acoes: [], sugestoes: ["Me mostra o projeto", "Quanto custa?"], executar: { tipo: "segure" } };
+    if (/\b(segur(a|e|ar)|aperta|aperte)\b.*\b(tecla|botao)\b|\briscar?\b.*\brepetitivo\b/.test(n)) return { id: "comando", texto: "Deixa com o Tec. Ele aperta, a linha laranja risca.", acoes: [], sugestoes: ["Me mostra o projeto", "Quanto custa?"], executar: { tipo: "segure" } };
     if (!pediu) return null;
 
     // mapa com exemplo: "mostra o mapa de uma clínica"
     if (/\bmapa\b/.test(n)) {
       const ex = EXEMPLOS_MAPA.find(([, , re]) => re.test(n));
-      if (ex) return { id: "comando", texto: "Mapa de " + ex[1] + " montado, com o atalho desenhado. Dá até pra baixar a imagem.", acoes: [], sugestoes: ["Segura a tecla", "Quanto custa?"], executar: { tipo: "mapa", exemplo: ex[0] } };
+      if (ex) return { id: "comando", texto: "Mapa de " + ex[1] + " montado, com o atalho desenhado. Dá até pra baixar a imagem.", acoes: [], sugestoes: ["Segura o botão", "Quanto custa?"], executar: { tipo: "mapa", exemplo: ex[0] } };
     }
     // dúvida específica: "abre a dúvida sobre preço"
     if (/\b(duvida|pergunta|faq)\b/.test(n)) {
@@ -418,7 +418,7 @@
     const textos = a.id === "topo"
       ? ["Subindo tudo de uma vez. Isso sim é atalho.", "Topo, chegando! Segura aí."]
       : ["Bora! Mostrando " + a.nome + ".", "Atalho ativado: indo para " + a.nome + ".", "O Tec fica no canto, a página vai até lá: " + a.nome + "."];
-    return { id: "comando", texto: sorteio(textos), acoes: [], sugestoes: ["Segura a tecla", "Volta pro topo"].filter((s) => normalizar(s) !== n), executar: { tipo: "mostrar", alvo: a.alvo, foco: a.foco || null, nome: a.nome } };
+    return { id: "comando", texto: sorteio(textos), acoes: [], sugestoes: ["Segura o botão", "Volta pro topo"].filter((s) => normalizar(s) !== n), executar: { tipo: "mostrar", alvo: a.alvo, foco: a.foco || null, nome: a.nome } };
   }
 
   /* ---------- Contexto da conversa ---------- */

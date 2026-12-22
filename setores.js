@@ -58,7 +58,7 @@
       }
       const li = novo("li", "passo-ia" + (tipo === "gente" ? " passo-ia--gente" : ""), "", passos);
       novo("span", "passo-ia__ico", "", li).setAttribute("aria-hidden", "true");
-      if (tipo === "gente") novo("b", "mono", "sua equipe", li);
+      if (tipo === "gente") novo("b", "", "Sua equipe", li);
       li.appendChild(document.createTextNode(texto));
       return li;
     });

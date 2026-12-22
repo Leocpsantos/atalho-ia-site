@@ -1,10 +1,7 @@
 /* ==========================================================
    Atalho IA · interações extras
    1. Atalhos de teclado do site (? mostra a lista)
-   3. Faixa de texto que responde à velocidade da rolagem
-   4. Topo com profundidade ao rolar
-   5. Perguntas frequentes abrindo com animação
-   6. Easter egg: digitar "atalho"
+   2. Perguntas frequentes abrindo com animação
    ========================================================== */
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
@@ -44,16 +41,15 @@
     if (t) setTimeout(() => t.focus({ preventScroll: true }), calmo ? 0 : 600);
   };
   const ATALHOS = [
-    { tecla: "1", nome: "Demonstrações", acao: irPara("#demos") },
-    { tecla: "2", nome: "Segure a tecla", acao: irPara("#segure") },
-    { tecla: "M", nome: "Mapa do atalho", acao: () => { location.href = "mapa.html"; } },
-    { tecla: "3", nome: "Como funciona", acao: irPara("#como") },
-    { tecla: "4", nome: "Setores", acao: irPara("#setores") },
-    { tecla: "5", nome: "Projeto entregue", acao: irPara("#projeto") },
+    { tecla: "1", nome: "Montar um plano", acao: irPara("#plano") },
+    { tecla: "2", nome: "Projeto entregue", acao: irPara("#projeto") },
+    { tecla: "3", nome: "Setores", acao: irPara("#setores") },
+    { tecla: "4", nome: "Exemplos", acao: irPara("#demos") },
+    { tecla: "5", nome: "Como funciona", acao: irPara("#como") },
     { tecla: "6", nome: "Dúvidas", acao: irPara("#duvidas") },
     { tecla: "0", nome: "Voltar ao topo", acao: () => window.scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" }) },
-    { tecla: "/", nome: "Escrever o seu caso", acao: () => { window.scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" }); setTimeout(() => { const c = $("#pedido"); if (c) c.focus({ preventScroll: true }); }, calmo ? 0 : 500); } },
-    // G de "guia" (letras de "atalho" ficam livres para o easter egg)
+    { tecla: "/", nome: "Escrever o seu caso", acao: () => { irPara("#plano")(); setTimeout(() => { const c = $("#pedido"); if (c) { c.focus({ preventScroll: true }); c.select(); } }, calmo ? 0 : 700); } },
+    { tecla: "M", nome: "Mapa do atalho", acao: () => { location.href = "mapa.html"; } },
     { tecla: "G", nome: "Tour guiado com o Tec", acao: () => window.tec && window.tec.tour() },
     { tecla: "Ctrl K", nome: "Buscar no site", acao: null },
     { tecla: "?", nome: "Mostrar esta lista", acao: null },
@@ -69,7 +65,7 @@
         <h2 id="atalhos-titulo">Atalhos do teclado</h2>
         <button type="button" class="atalhos__fechar" data-fechar aria-label="Fechar">×</button>
       </header>
-      <p class="atalhos__sub">Um site de atalhos tinha que ter atalhos. Use as teclas para navegar.</p>
+      <p class="atalhos__sub">Use as teclas para ir direto a cada parte do site.</p>
       <ul class="atalhos__lista"></ul>
     </div>`;
   document.body.appendChild(painel);
@@ -96,15 +92,6 @@
   $$("[data-fechar]", painel).forEach((b) => b.addEventListener("click", fecharAtalhos));
   $$("[data-abrir-atalhos]").forEach((b) => b.addEventListener("click", abrirAtalhos));
 
-  // acende a tecla de "Como funciona" correspondente, como se fosse apertada
-  function apertarTeclaVisual() {
-    const teclas = $$("#acorde .tecla");
-    teclas.forEach((t, i) => setTimeout(() => {
-      t.classList.add("apertada");
-      setTimeout(() => t.classList.remove("apertada"), 180);
-    }, i * 90));
-  }
-
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
     if (digitando(e.target)) return;
@@ -121,68 +108,10 @@
     e.preventDefault();
     a.acao();
     avisar(a.tecla, a.nome);
-    if (a.tecla === "3") apertarTeclaVisual();
   });
 
   /* ==========================================================
-     3. Faixa que responde à velocidade da rolagem
-     ========================================================== */
-  const faixa = $(".faixa-vel");
-  const trilho = $(".faixa-vel__trilho");
-  if (faixa && trilho && !calmo) {
-    let deslocamento = 0;
-    let velocidade = 0;
-    let ultimoY = window.scrollY;
-    let direcao = 1;
-    let visivel = false;
-    let rodando = false;
-    new IntersectionObserver(([e]) => {
-      visivel = e.isIntersecting;
-      if (visivel && !rodando) { rodando = true; requestAnimationFrame(passo); }
-    }).observe(faixa);
-    window.addEventListener("scroll", () => {
-      const y = window.scrollY;
-      const dy = y - ultimoY;
-      ultimoY = y;
-      if (dy !== 0) direcao = dy > 0 ? 1 : -1;
-      velocidade += Math.max(-60, Math.min(60, dy)) * 0.12;
-    }, { passive: true });
-    function passo() {
-      velocidade *= 0.9;
-      deslocamento -= (0.6 * direcao) + velocidade;
-      const metade = trilho.scrollWidth / 2;
-      if (metade > 0) {
-        if (deslocamento <= -metade) deslocamento += metade;
-        if (deslocamento > 0) deslocamento -= metade;
-      }
-      const inclina = Math.max(-12, Math.min(12, velocidade * 0.8));
-      trilho.style.transform = "translate3d(" + deslocamento.toFixed(1) + "px,0,0) skewX(" + (-inclina).toFixed(2) + "deg)";
-      if (visivel && !document.hidden) requestAnimationFrame(passo);
-      else rodando = false;
-    }
-  }
-
-  /* ==========================================================
-     4. Topo com profundidade ao rolar
-     ========================================================== */
-  const hero = $(".hero");
-  const tituloHero = $(".hero__titulo");
-  const feixe = $(".hero__feixe");
-  if (hero && tituloHero && !calmo) {
-    let quadro = 0;
-    function profundidade() {
-      quadro = 0;
-      const h = hero.offsetHeight;
-      const p = Math.min(1, Math.max(0, window.scrollY / h));
-      tituloHero.style.translate = "0 " + (p * 90).toFixed(1) + "px";
-      tituloHero.style.opacity = (1 - p * 0.9).toFixed(3);
-      if (feixe) feixe.style.rotate = (-38 + p * 14).toFixed(2) + "deg";
-    }
-    window.addEventListener("scroll", () => { if (!quadro) quadro = requestAnimationFrame(profundidade); }, { passive: true });
-  }
-
-  /* ==========================================================
-     5. Perguntas frequentes abrindo com animação
+     2. Perguntas frequentes abrindo com animação
      ========================================================== */
   if (!calmo && "animate" in Element.prototype) {
     $$(".duvidas__lista details").forEach((d) => {
@@ -206,48 +135,4 @@
     });
   }
 
-  /* ==========================================================
-     6. Easter egg: digitar "atalho" em qualquer lugar da página
-     ========================================================== */
-  const SEGREDO = "atalho";
-  let buffer = "";
-  document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || digitando(e.target) || !e.key || e.key.length !== 1) return;
-    buffer = (buffer + e.key.toLowerCase()).slice(-SEGREDO.length);
-    if (buffer === SEGREDO) {
-      buffer = "";
-      chuvaDeTeclas();
-      if (window.tec) window.tec.comemorar("Você achou o atalho secreto! A gente gosta de quem explora.");
-      else avisar("↗", "Você achou o atalho secreto!");
-    }
-  });
-
-  function chuvaDeTeclas() {
-    if (calmo) return;
-    const rotulos = ["↗", "A", "T", "L", "H", "O", "IA", "⌘", "↵", "Ctrl"];
-    const camada = document.createElement("div");
-    camada.className = "chuva";
-    camada.setAttribute("aria-hidden", "true");
-    document.body.appendChild(camada);
-    const total = Math.min(46, Math.round(window.innerWidth / 30));
-    for (let i = 0; i < total; i++) {
-      const k = document.createElement("span");
-      k.className = "chuva__tecla" + (i % 5 === 0 ? " chuva__tecla--laranja" : "");
-      k.textContent = rotulos[i % rotulos.length];
-      const x = Math.random() * window.innerWidth;
-      const deriva = (Math.random() - 0.5) * 240;
-      const giro = (Math.random() - 0.5) * 720;
-      const dur = 1700 + Math.random() * 1300;
-      k.style.left = x + "px";
-      camada.appendChild(k);
-      k.animate(
-        [
-          { transform: "translate(0,-60px) rotate(0deg)", opacity: 1 },
-          { transform: "translate(" + deriva + "px," + (window.innerHeight + 80) + "px) rotate(" + giro + "deg)", opacity: 1 },
-        ],
-        { duration: dur, delay: Math.random() * 500, easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" }
-      );
-    }
-    setTimeout(() => camada.remove(), 3600);
-  }
 })();
